@@ -10,6 +10,8 @@
 ![Alexa Skills Kit](https://img.shields.io/badge/Alexa-Skills_Kit-00CAFF?style=flat&logo=amazonalexa&logoColor=white)
 ![Gemini](https://img.shields.io/badge/Gemini-Vision_%26_JSON-8E75B2?style=flat&logo=googlegemini&logoColor=white)
 
+<img width="908" height="695" alt="image" src="https://github.com/user-attachments/assets/e2c7a2e0-a4e2-4e91-a461-8872f1e0ab9d" />
+
 Live App : https://andaaz-se-ewnipp.amplify.app/
 
 > Grandmothers don't cook from PDFs—they cook from *andaaz*, stories, and gestures. Andaaz Se keeps it that way.
