@@ -70,7 +70,7 @@ Dish and sprite resolution uses deterministic manifests (`manifest.json` + `over
 
 ---
 
-<img width="1815" height="1390" alt="image" src="https://github.com/user-attachments/assets/7849619f-22c5-404b-88f3-1fb7981ce995" />
+<img width="1600" height="900" alt="WhatsApp Image 2026-12-20 at 21 34 07" src="https://github.com/user-attachments/assets/8b77faa7-a4f1-4bb7-bf9c-ed78bcc7ab7b" />
 
 ## Architecture (AWS-first)
 
