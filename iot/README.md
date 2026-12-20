@@ -1,0 +1,11 @@
+﻿# Kitchen scale and reading simulator
+
+For an offline device test, open a completed job and expand **Kitchen sensors**. Set video seconds, value and unit. Simulated events are marked and never populate confirmed quantities automatically. They persist with the clip. Deleting the clip deletes them as well.
+
+## ESP32 with HX711
+
+1. Use a 3.3 V compatible HX711 module, a suitable load cell and an ESP32 DevKit. Connect HX711 data to GPIO 21 and clock to GPIO 22 with common ground. Follow your load cell's wiring diagram. Use the serial monitor at 115200 baud.
+2. In the Sydney stack select a unique device name starting with `sensor-` and the matching family suffix. Register a distinct IoT certificate for the scale. Attach only the generated DevicePolicy to the active certificate. Set the client ID to Device. Its publish topic is `andaaz/<family>/<device>/readings`. Do not attach a wildcard publish policy.
+3. Copy `esp32/include/settings.example.h` to the ignored `esp32/include/settings.h`. Supply Wi-Fi, the IoT data endpoint hostname, the device and family, signed counts per gram, and certificate material. Use C++ raw string literals for the Amazon root CA, device certificate and private key. Keep keys and compiled images containing keys private. The default build contains no identity and intentionally refuses to connect.
+4. From this directory build with `pio run -d esp32`. For a configured board run `pio run -d esp32 -t upload`. Boot with an empty scale. Type `tare` to zero. Check readings against known masses before relying on them. Input the 32-character clip ID from Kitchen sensors, then enter a video offset such as `12.5` on its own line to publish a reading. Refresh the completed job to verify receipt. MQTT publish acknowledgement at the board does not confirm database storage.
+5. The IoT rule derives family and device from the topic and forwards only measurement fields to Lambda. Send epoch milliseconds in capturedAt, a numeric videoSeconds offset within the completed clip, its id, and grams or celsius. Temperature is supported for additional devices, the HX711 measures weight only. The API rejects duplicates by device and timestamp and retains up to 600 readings per job. No arbitrary account or recipe data is sent back to the scale.

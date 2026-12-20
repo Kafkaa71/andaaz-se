@@ -1,0 +1,187 @@
+{
+  "states": {
+    "welcome": { "dadi": "greeting", "size": "hero" },
+    "alexa-listening": { "dadi": "listening", "ui": "alexa-dot" },
+    "step-waiting": { "dadi": "simmering-idle", "ui": "pot-loader" },
+    "recipe-complete": { "dadi": "clapping", "size": "hero" }
+  },
+  "categories": {
+    "dadi": {
+      "variants": {
+        "heroSize": { "width": 192, "height": 192 }
+      },
+      "sprites": {
+        "chopping": { "tags": ["prep"] },
+        "chutki-pinch": { "tags": ["andaaz", "gesture"], "aliases": ["ek chutki", "pinch"] },
+        "clapping": { "hero": true, "tags": ["complete"] },
+        "crushing": { "tags": ["prep"] },
+        "drizzle-pour": { "tags": ["andaaz", "gesture"], "aliases": ["drizzle", "tadka pour"] },
+        "flipping-roti": { "tags": ["cooking"] },
+        "greeting": { "hero": true, "tags": ["welcome"] },
+        "katori-measure": { "tags": ["andaaz", "gesture"], "aliases": ["ek katori", "bowl", "2 katori"] },
+        "listening": { "tags": ["alexa", "voice"] },
+        "masala-dabba": { "tags": ["spices"] },
+        "mutthi-handful": { "tags": ["andaaz", "gesture"], "aliases": ["ek mutthi", "handful"] },
+        "pointing-left": { "tags": ["nav"] },
+        "presenting": { "tags": ["explain"] },
+        "rolling-roti": { "tags": ["prep"] },
+        "serving": { "tags": ["done"] },
+        "simmering-idle": { "hero": true, "tags": ["idle", "waiting"] },
+        "stir-01": { "tags": ["cooking", "simmer"] },
+        "stir-02": { "tags": ["cooking", "simmer"] },
+        "stir-03": { "tags": ["cooking", "simmer"] },
+        "tasting": { "tags": ["check"] },
+        "thoda-sa-ghee": { "tags": ["andaaz", "ghee"] },
+        "thoda-sa-spoon": { "tags": ["andaaz", "gesture"], "aliases": ["thoda sa", "small spoon", "little bit"] },
+        "thumbs-up": { "tags": ["done"] },
+        "tip-index": { "tags": ["tip"] },
+        "waving": { "tags": ["welcome"] }
+      },
+      "loops": {
+        "stirring": {
+          "frames": ["stir-01", "stir-02", "stir-03"],
+          "fps": 5,
+          "loop": true
+        },
+        "simmer-cycle": {
+          "frames": ["simmering-idle", "stir-01", "stir-02", "stir-03"],
+          "fps": 4,
+          "loop": true
+        }
+      }
+    },
+    "dishes": {
+      "sprites": {
+        "aloo-parantha": {
+          "label": "Paratha",
+          "aliases": [
+            "aloo paratha",
+            "aloo_paratha",
+            "aloo-paratha",
+            "aloo ke parathe",
+            "aloo_ke_parathe",
+            "paratha",
+            "parantha",
+            "stuffed paratha",
+            "gobhi paratha",
+            "paneer paratha",
+            "laccha paratha",
+            "roti",
+            "chapati",
+            "naan"
+          ]
+        },
+        "biryani": {
+          "aliases": [
+            "biryani",
+            "dum biryani",
+            "hyderabadi biryani",
+            "veg biryani",
+            "chicken biryani",
+            "pulao",
+            "tahari",
+            "tahiri",
+            "khichdi",
+            "jeera rice"
+          ]
+        },
+        "chai": {
+          "aliases": [
+            "chai",
+            "masala chai",
+            "adrak chai",
+            "cutting chai",
+            "elaichi chai",
+            "masala tea",
+            "kadak chai"
+          ]
+        },
+        "chole-bhature": {
+          "aliases": [
+            "pindi chole",
+            "amritsari chole",
+            "chole",
+            "chana masala",
+            "kabuli chana",
+            "bhature",
+            "chole kulche",
+            "white chana"
+          ]
+        },
+        "dal-tadka": {
+          "aliases": [
+            "dal",
+            "dal tadka",
+            "tadka dal",
+            "dal fry",
+            "yellow dal",
+            "toor dal",
+            "arhar dal",
+            "moong dal",
+            "masoor dal",
+            "chana dal",
+            "palak dal",
+            "dal makhani",
+            "panchmel dal",
+            "sambar",
+            "sambhar",
+            "rasam"
+          ]
+        },
+        "gajar-ka-halwa": {
+          "aliases": [
+            "gajar halwa",
+            "carrot halwa",
+            "halwa",
+            "suji halwa",
+            "sooji halwa",
+            "moong dal halwa",
+            "atta halwa"
+          ]
+        },
+        "gulab-jamun": {
+          "label": "Gulab Jamun",
+          "aliases": [
+            "gulab jamun",
+            "gulab_jamun",
+            "kala jamun",
+            "rasgulla"
+          ]
+        },
+        "jalebi": {
+          "aliases": [
+            "jalebi",
+            "imarti"
+          ]
+        },
+        "samosa": {
+          "aliases": [
+            "samosa",
+            "pakora",
+            "pakoda",
+            "kachori",
+            "chaat",
+            "aloo chaat"
+          ]
+        }
+      }
+    },
+    "kitchenware": {
+      "sprites": {
+        "kullhad": { "aliases": ["kulhad"] }
+      }
+    },
+    "ui": {
+      "sprites": {
+        "start": { "aliases": ["star"] }
+      },
+      "loops": {
+        "pot-loader": {
+          "frames": ["loader-pot-01", "loader-pot-02", "loader-pot-03", "loader-pot-04"],
+          "fps": 8,
+          "loop": true
+        }
+      }
+    }
+  }
+}

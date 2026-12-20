@@ -1,0 +1,24 @@
+{
+  "name": "andaaz-se",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "workspaces": ["frontend", "backend"],
+  "scripts": {
+    "sync:sprites": "node scripts/build-manifest.mjs",
+    "predev": "npm run sync:sprites",
+    "prebuild": "npm run sync:sprites",
+    "dev": "concurrently --kill-others --names web,api,worker --prefix-colors yellow,cyan,green \"npm run dev -w frontend\" \"npm run dev -w backend\" \"npm run worker\"",
+    "worker": "cd ai-worker && .venv\\Scripts\\python.exe -m app.main",
+    "dev:aws": "node scripts/dev-aws.js",
+    "aws:check": "cd ai-worker && .venv\\Scripts\\python.exe -m app.check_aws",
+    "build": "npm run build -w frontend",
+    "test": "npm run test -w backend && npm run test -w frontend && npm run test:worker",
+    "test:worker": "cd ai-worker && .venv\\Scripts\\python.exe -m pytest -q",
+    "smoke": "node scripts/smoke.js"
+  },
+  "devDependencies": {
+    "concurrently": "10.1.0"
+  }
+}

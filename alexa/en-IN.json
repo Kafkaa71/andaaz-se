@@ -1,0 +1,22 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "andaaz kitchen",
+      "intents": [
+        {"name":"IngredientsIntent","samples":["ingredients","read the ingredients","what do I need"]},
+        {"name":"JumpStepIntent","slots":[{"name":"step","type":"AMAZON.NUMBER"}],"samples":["go to step {step}","show step {step}","jump to step {step}"]},
+        {"name":"AMAZON.PauseIntent"},
+        {"name":"AMAZON.ResumeIntent"},
+        {"name":"AMAZON.NextIntent"},
+        {"name":"AMAZON.PreviousIntent"},
+        {"name":"AMAZON.StartOverIntent"},
+        {"name":"AMAZON.RepeatIntent"},
+        {"name":"AMAZON.CancelIntent"},
+        {"name":"AMAZON.StopIntent"},
+        {"name":"AMAZON.HelpIntent"},
+        {"name":"AMAZON.FallbackIntent"}
+      ],
+      "types": []
+    }
+  }
+}

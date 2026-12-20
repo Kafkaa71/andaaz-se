@@ -1,0 +1,124 @@
+# Render Blueprint for Andaaz Se (deploy order: ai-worker -> backend -> frontend).
+# Set all `sync: false` secrets in the Render dashboard — never commit real keys.
+services:
+  - type: web
+    name: andaaz-ai-worker
+    runtime: docker
+    dockerContext: .
+    dockerfilePath: ai-worker/Dockerfile
+    plan: starter
+    region: singapore
+    healthCheckPath: /health
+    envVars:
+      - key: APP_MODE
+        value: aws
+      - key: ALLOW_NON_LOOPBACK
+        value: "true"
+      - key: HOST
+        value: 0.0.0.0
+      - key: AWS_REGION
+        value: ap-southeast-2
+      - key: AWS_DEFAULT_REGION
+        value: ap-southeast-2
+      - key: AWS_ACCOUNT_ID
+        value: "728501498855"
+      - key: S3_BUCKET_NAME
+        value: andaaz-se-media-728501498855
+      - key: RECIPE_TABLE
+        value: andaaz-se-recipes
+      - key: PLAYBACK_STATE_TABLE
+        value: RecipePlaybackState
+      - key: BEDROCK_MODEL_ID
+        value: amazon.nova-lite-v1:0
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: GEMINI_MODEL
+        value: gemini-3.8-flash
+      - key: TRANSCRIBE_LANGUAGE
+        value: hi-IN
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: WORKER_TOKEN
+        sync: false
+
+  - type: web
+    name: andaaz-backend
+    runtime: docker
+    dockerContext: .
+    dockerfilePath: backend/Dockerfile
+    plan: starter
+    region: singapore
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: APP_MODE
+        value: aws
+      - key: HOST
+        value: 0.0.0.0
+      - key: AWS_REGION
+        value: ap-southeast-2
+      - key: AWS_DEFAULT_REGION
+        value: ap-southeast-2
+      - key: AWS_ACCOUNT_ID
+        value: "728501498855"
+      - key: S3_BUCKET_NAME
+        value: andaaz-se-media-728501498855
+      - key: RECIPE_TABLE
+        value: andaaz-se-recipes
+      - key: PLAYBACK_STATE_TABLE
+        value: RecipePlaybackState
+      - key: DEFAULT_ALEXA_HANDLE_ID
+        value: shared_arpit_dadi
+      - key: BEDROCK_MODEL_ID
+        value: amazon.nova-lite-v1:0
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: TRANSCRIBE_LANGUAGE
+        value: hi-IN
+      - key: FAMILY_ID
+        value: home
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: WORKER_URL
+        sync: false # Set to https://<andaaz-ai-worker-url>
+      - key: WORKER_TOKEN
+        sync: false # Must match andaaz-ai-worker WORKER_TOKEN (32+ chars)
+      - key: SESSION_SECRET
+        sync: false # Random 32-byte hex string
+      - key: CORS_ORIGINS
+        sync: false # Set to https://<andaaz-frontend-url>
+      - key: FRONTEND_ORIGIN
+        sync: false # Set to https://<andaaz-frontend-url>
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URI
+        sync: false # Set to https://<andaaz-frontend-url>/api/auth/google/callback (when proxying /api/*)
+
+  - type: web
+    name: andaaz-frontend
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: frontend/dist
+    routes:
+      # Keeps cookies first-party (SameSite=Lax) on Safari/iOS when paired with Render rewrite!
+      # Replace <BACKEND_HOST> in Render dashboard after andaaz-backend deploys.
+      - type: rewrite
+        source: /api/*
+        destination: https://<BACKEND_HOST>/api/*
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: /api

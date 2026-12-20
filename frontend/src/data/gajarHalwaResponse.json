@@ -1,0 +1,100 @@
+{
+  "recipeId": "gajar-halwa-001",
+  "title": "Gajar Ka Halwa",
+  "visibility": "family",
+  "totalDurationSec": 2700,
+  "dishKey": "gajar-ka-halwa",
+  "author": "Dadi Savitri",
+  "region": "Punjab",
+  "category": "Sweets",
+  "memory": "Every winter afternoon on the terrace, we grated sweet red carrots together. Nobody ever measured the elaichi.",
+  "steps": [
+    {
+      "stepNumber": 1,
+      "title": "Grate Winter Carrots",
+      "startTimeSec": 0,
+      "endTimeSec": 95,
+      "action": "grate",
+      "heat": "low",
+      "ingredients": [
+        { "name": "carrot", "cue": "2 katori" }
+      ],
+      "kitchenware": ["thali"],
+      "dadiTip": "Use bright winter red carrots and grate them coarse so the halwa keeps a lovely bite.",
+      "source": "vision"
+    },
+    {
+      "stepNumber": 2,
+      "title": "Warm Ghee & Sauté",
+      "startTimeSec": 95,
+      "endTimeSec": 240,
+      "action": "saute",
+      "heat": "low",
+      "ingredients": [
+        { "name": "ghee", "cue": "thoda sa" },
+        { "name": "carrot", "cue": "2 katori" }
+      ],
+      "kitchenware": ["kadhai", "karchi"],
+      "dadiTip": "Thoda sa ghee — let it glisten gently before adding the grated carrots.",
+      "source": "vision"
+    },
+    {
+      "stepNumber": 3,
+      "title": "Slow Simmer in Milk",
+      "startTimeSec": 240,
+      "endTimeSec": 1800,
+      "action": "simmer",
+      "heat": "low",
+      "ingredients": [
+        { "name": "milk", "cue": "ek katori" },
+        { "name": "kesar", "cue": "ek chutki" }
+      ],
+      "kitchenware": ["kadhai", "karchi"],
+      "dadiTip": "Patience makes halwa shine. Stir the edges now and then so the malai folds back in.",
+      "source": "transcript"
+    },
+    {
+      "stepNumber": 4,
+      "title": "Crush Elaichi & Sweeten",
+      "startTimeSec": 1800,
+      "endTimeSec": 2340,
+      "action": "crush",
+      "heat": "low",
+      "ingredients": [
+        { "name": "elaichi", "cue": "ek chutki" },
+        { "name": "sugar", "cue": "thoda sa" }
+      ],
+      "kitchenware": ["hamam-dasta", "karchi"],
+      "dadiTip": "Crush the cardamom seeds fresh right before adding — the whole house will smell of winter.",
+      "source": "family"
+    },
+    {
+      "stepNumber": 5,
+      "title": "Glossy Ghee Finish",
+      "startTimeSec": 2340,
+      "endTimeSec": 2580,
+      "action": "ghee",
+      "heat": "high",
+      "ingredients": [
+        { "name": "ghee", "cue": "drizzle" },
+        { "name": "pistachios", "cue": "ek mutthi" }
+      ],
+      "kitchenware": ["kadhai", "karchi"],
+      "dadiTip": "When the halwa leaves the sides of the kadhai and shines, drizzle a little warm ghee on top.",
+      "source": "vision"
+    },
+    {
+      "stepNumber": 6,
+      "title": "Taste & Serve Warm",
+      "startTimeSec": 2580,
+      "endTimeSec": 2700,
+      "action": "serve",
+      "ingredients": [
+        { "name": "kesar", "cue": "ek chutki" }
+      ],
+      "kitchenware": ["thali"],
+      "dadiTip": "Serve warm in small katoris — it tastes even richer the next morning.",
+      "source": "family"
+    }
+  ]
+}

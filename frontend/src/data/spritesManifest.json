@@ -1,0 +1,599 @@
+{
+  "version": 1,
+  "theme": {
+    "background": "#FAF3E6",
+    "rendering": "pixelated"
+  },
+  "defaults": {
+    "fps": 6,
+    "loop": true
+  },
+  "categories": {
+    "dadi": {
+      "basePath": "/sprites/dadi/",
+      "frameSize": {
+        "width": 64,
+        "height": 64
+      },
+      "variants": {
+        "heroSize": {
+          "width": 192,
+          "height": 192
+        }
+      },
+      "sprites": {
+        "chopping": {
+          "file": "chopping.png",
+          "tags": [
+            "prep"
+          ]
+        },
+        "chutki-pinch": {
+          "file": "chutki-pinch.png",
+          "tags": [
+            "andaaz",
+            "gesture"
+          ],
+          "aliases": [
+            "ek chutki",
+            "pinch"
+          ]
+        },
+        "clapping": {
+          "file": "clapping.png",
+          "hero": true,
+          "tags": [
+            "complete"
+          ]
+        },
+        "crushing": {
+          "file": "crushing.png",
+          "tags": [
+            "prep"
+          ]
+        },
+        "drizzle-pour": {
+          "file": "drizzle-pour.png",
+          "tags": [
+            "andaaz",
+            "gesture"
+          ],
+          "aliases": [
+            "drizzle",
+            "tadka pour"
+          ]
+        },
+        "flipping-roti": {
+          "file": "flipping-roti.png",
+          "tags": [
+            "cooking"
+          ]
+        },
+        "greeting": {
+          "file": "greeting.png",
+          "hero": true,
+          "tags": [
+            "welcome"
+          ]
+        },
+        "katori-measure": {
+          "file": "katori-measure.png",
+          "tags": [
+            "andaaz",
+            "gesture"
+          ],
+          "aliases": [
+            "ek katori",
+            "bowl",
+            "2 katori"
+          ]
+        },
+        "listening": {
+          "file": "listening.png",
+          "tags": [
+            "alexa",
+            "voice"
+          ]
+        },
+        "masala-dabba": {
+          "file": "masala-dabba.png",
+          "tags": [
+            "spices"
+          ]
+        },
+        "mutthi-handful": {
+          "file": "mutthi-handful.png",
+          "tags": [
+            "andaaz",
+            "gesture"
+          ],
+          "aliases": [
+            "ek mutthi",
+            "handful"
+          ]
+        },
+        "pointing-left": {
+          "file": "pointing-left.png",
+          "tags": [
+            "nav"
+          ]
+        },
+        "presenting": {
+          "file": "presenting.png",
+          "tags": [
+            "explain"
+          ]
+        },
+        "rolling-roti": {
+          "file": "rolling-roti.png",
+          "tags": [
+            "prep"
+          ]
+        },
+        "serving": {
+          "file": "serving.png",
+          "tags": [
+            "done"
+          ]
+        },
+        "simmering-idle": {
+          "file": "simmering-idle.png",
+          "hero": true,
+          "tags": [
+            "idle",
+            "waiting"
+          ]
+        },
+        "stir-01": {
+          "file": "stir-01.png",
+          "tags": [
+            "cooking",
+            "simmer"
+          ]
+        },
+        "stir-02": {
+          "file": "stir-02.png",
+          "tags": [
+            "cooking",
+            "simmer"
+          ]
+        },
+        "stir-03": {
+          "file": "stir-03.png",
+          "tags": [
+            "cooking",
+            "simmer"
+          ]
+        },
+        "tasting": {
+          "file": "tasting.png",
+          "tags": [
+            "check"
+          ]
+        },
+        "thoda-sa-ghee": {
+          "file": "thoda-sa-ghee.png",
+          "tags": [
+            "andaaz",
+            "ghee"
+          ]
+        },
+        "thoda-sa-spoon": {
+          "file": "thoda-sa-spoon.png",
+          "tags": [
+            "andaaz",
+            "gesture"
+          ],
+          "aliases": [
+            "thoda sa",
+            "small spoon",
+            "little bit"
+          ]
+        },
+        "thumbs-up": {
+          "file": "thumbs-up.png",
+          "tags": [
+            "done"
+          ]
+        },
+        "tip-index": {
+          "file": "tip-index.png",
+          "tags": [
+            "tip"
+          ]
+        },
+        "waving": {
+          "file": "waving.png",
+          "tags": [
+            "welcome"
+          ]
+        }
+      },
+      "loops": {
+        "stirring": {
+          "frames": [
+            "stir-01",
+            "stir-02",
+            "stir-03"
+          ],
+          "fps": 5,
+          "loop": true
+        },
+        "simmer-cycle": {
+          "frames": [
+            "simmering-idle",
+            "stir-01",
+            "stir-02",
+            "stir-03"
+          ],
+          "fps": 4,
+          "loop": true
+        }
+      }
+    },
+    "dishes": {
+      "basePath": "/sprites/dishes/",
+      "frameSize": {
+        "width": 128,
+        "height": 128
+      },
+      "sprites": {
+        "aloo-parantha": {
+          "file": "aloo-parantha.png",
+          "label": "Paratha",
+          "aliases": [
+            "aloo paratha",
+            "aloo_paratha",
+            "aloo-paratha",
+            "aloo ke parathe",
+            "aloo_ke_parathe",
+            "paratha",
+            "parantha",
+            "stuffed paratha",
+            "gobhi paratha",
+            "paneer paratha",
+            "laccha paratha",
+            "roti",
+            "chapati",
+            "naan"
+          ]
+        },
+        "biryani": {
+          "file": "biryani.png",
+          "aliases": [
+            "biryani",
+            "dum biryani",
+            "hyderabadi biryani",
+            "veg biryani",
+            "chicken biryani",
+            "pulao",
+            "tahari",
+            "tahiri",
+            "khichdi",
+            "jeera rice"
+          ]
+        },
+        "chai": {
+          "file": "chai.png",
+          "aliases": [
+            "chai",
+            "masala chai",
+            "adrak chai",
+            "cutting chai",
+            "elaichi chai",
+            "masala tea",
+            "kadak chai"
+          ]
+        },
+        "chole-bhature": {
+          "file": "chole-bhature.png",
+          "aliases": [
+            "pindi chole",
+            "amritsari chole",
+            "chole",
+            "chana masala",
+            "kabuli chana",
+            "bhature",
+            "chole kulche",
+            "white chana"
+          ]
+        },
+        "dal-tadka": {
+          "file": "dal-tadka.png",
+          "aliases": [
+            "dal",
+            "dal tadka",
+            "tadka dal",
+            "dal fry",
+            "yellow dal",
+            "toor dal",
+            "arhar dal",
+            "moong dal",
+            "masoor dal",
+            "chana dal",
+            "palak dal",
+            "dal makhani",
+            "panchmel dal",
+            "sambar",
+            "sambhar",
+            "rasam"
+          ]
+        },
+        "gajar-ka-halwa": {
+          "file": "gajar-ka-halwa.png",
+          "aliases": [
+            "gajar halwa",
+            "carrot halwa",
+            "halwa",
+            "suji halwa",
+            "sooji halwa",
+            "moong dal halwa",
+            "atta halwa"
+          ]
+        },
+        "gulab-jamun": {
+          "file": "gulab-jamun.png",
+          "label": "Gulab Jamun",
+          "aliases": [
+            "gulab jamun",
+            "gulab_jamun",
+            "kala jamun",
+            "rasgulla"
+          ]
+        },
+        "jalebi": {
+          "file": "jalebi.png",
+          "aliases": [
+            "jalebi",
+            "imarti"
+          ]
+        },
+        "samosa": {
+          "file": "samosa.png",
+          "aliases": [
+            "samosa",
+            "pakora",
+            "pakoda",
+            "kachori",
+            "chaat",
+            "aloo chaat"
+          ]
+        }
+      }
+    },
+    "kitchenware": {
+      "basePath": "/sprites/kitchenware/",
+      "frameSize": {
+        "width": 64,
+        "height": 64
+      },
+      "sprites": {
+        "belan-chakla": {
+          "file": "belan-chakla.png"
+        },
+        "chai-kettle": {
+          "file": "chai-kettle.png"
+        },
+        "channi": {
+          "file": "channi.png"
+        },
+        "chimta": {
+          "file": "chimta.png"
+        },
+        "chulha": {
+          "file": "chulha.png"
+        },
+        "degchi": {
+          "file": "degchi.png"
+        },
+        "gas-stove": {
+          "file": "gas-stove.png"
+        },
+        "hamam-dasta": {
+          "file": "hamam-dasta.png"
+        },
+        "handi": {
+          "file": "handi.png"
+        },
+        "jharani": {
+          "file": "jharani.png"
+        },
+        "kadhai": {
+          "file": "kadhai.png"
+        },
+        "karchi": {
+          "file": "karchi.png"
+        },
+        "kullhad": {
+          "file": "kullhad.png",
+          "aliases": [
+            "kulhad"
+          ]
+        },
+        "masala-dabba": {
+          "file": "masala-dabba.png"
+        },
+        "okhli-musal": {
+          "file": "okhli-musal.png"
+        },
+        "patila": {
+          "file": "patila.png"
+        },
+        "sil-batta": {
+          "file": "sil-batta.png"
+        },
+        "tawa": {
+          "file": "tawa.png"
+        },
+        "thali": {
+          "file": "thali.png"
+        }
+      }
+    },
+    "spices": {
+      "basePath": "/sprites/spices/",
+      "frameSize": {
+        "width": 48,
+        "height": 48
+      },
+      "sprites": {
+        "adrak": {
+          "file": "adrak.png"
+        },
+        "black-pepper": {
+          "file": "black-pepper.png"
+        },
+        "carrot": {
+          "file": "carrot.png"
+        },
+        "chakra-phool": {
+          "file": "chakra-phool.png"
+        },
+        "cinnamon": {
+          "file": "cinnamon.png"
+        },
+        "dhaniya": {
+          "file": "dhaniya.png"
+        },
+        "elaichi": {
+          "file": "elaichi.png"
+        },
+        "ghee": {
+          "file": "ghee.png"
+        },
+        "haldi": {
+          "file": "haldi.png"
+        },
+        "jeera": {
+          "file": "jeera.png"
+        },
+        "kari-patta": {
+          "file": "kari-patta.png"
+        },
+        "kesar": {
+          "file": "kesar.png"
+        },
+        "lahsun": {
+          "file": "lahsun.png"
+        },
+        "laung": {
+          "file": "laung.png"
+        },
+        "methi": {
+          "file": "methi.png"
+        },
+        "nimbu": {
+          "file": "nimbu.png"
+        },
+        "rai": {
+          "file": "rai.png"
+        },
+        "red-chilli": {
+          "file": "red-chilli.png"
+        },
+        "saunf": {
+          "file": "saunf.png"
+        },
+        "sprite-0014": {
+          "file": "sprite_0014.png"
+        }
+      }
+    },
+    "ui": {
+      "basePath": "/sprites/ui/",
+      "frameSize": {
+        "width": 48,
+        "height": 48
+      },
+      "sprites": {
+        "alexa-dot": {
+          "file": "alexa-dot.png"
+        },
+        "bell": {
+          "file": "bell.png"
+        },
+        "bookmark": {
+          "file": "bookmark.png"
+        },
+        "check": {
+          "file": "check.png"
+        },
+        "flame-high": {
+          "file": "flame-high.png"
+        },
+        "flame-low": {
+          "file": "flame-low.png"
+        },
+        "heart": {
+          "file": "heart.png"
+        },
+        "hourglass": {
+          "file": "hourglass.png"
+        },
+        "loader-pot-01": {
+          "file": "loader-pot-01.png"
+        },
+        "loader-pot-02": {
+          "file": "loader-pot-02.png"
+        },
+        "loader-pot-03": {
+          "file": "loader-pot-03.png"
+        },
+        "loader-pot-04": {
+          "file": "loader-pot-04.png"
+        },
+        "next-step": {
+          "file": "next-step.png"
+        },
+        "pause": {
+          "file": "pause.png"
+        },
+        "play": {
+          "file": "play.png"
+        },
+        "sparkles": {
+          "file": "sparkles.png"
+        },
+        "start": {
+          "file": "start.png",
+          "aliases": [
+            "star"
+          ]
+        },
+        "volume": {
+          "file": "volume.png"
+        }
+      },
+      "loops": {
+        "pot-loader": {
+          "frames": [
+            "loader-pot-01",
+            "loader-pot-02",
+            "loader-pot-03",
+            "loader-pot-04"
+          ],
+          "fps": 8,
+          "loop": true
+        }
+      }
+    }
+  },
+  "states": {
+    "welcome": {
+      "dadi": "greeting",
+      "size": "hero"
+    },
+    "alexa-listening": {
+      "dadi": "listening",
+      "ui": "alexa-dot"
+    },
+    "step-waiting": {
+      "dadi": "simmering-idle",
+      "ui": "pot-loader"
+    },
+    "recipe-complete": {
+      "dadi": "clapping",
+      "size": "hero"
+    }
+  }
+}

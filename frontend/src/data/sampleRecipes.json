@@ -1,0 +1,281 @@
+[
+  {
+    "recipeId": "dal-tadka-001",
+    "title": "Nani’s Dal Tadka",
+    "visibility": "public",
+    "totalDurationSec": 2100,
+    "dishKey": "dal-tadka",
+    "author": "Kamla Nani",
+    "region": "Punjab",
+    "category": "Comfort",
+    "memory": "Nani always waited for everyone to sit down before pouring the crackling tadka.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Simmer Dal with Haldi",
+        "startTimeSec": 0,
+        "endTimeSec": 1200,
+        "action": "simmer",
+        "heat": "low",
+        "ingredients": [
+          { "name": "haldi", "cue": "ek chutki" },
+          { "name": "toor dal", "cue": "ek katori" }
+        ],
+        "kitchenware": ["patila", "karchi"],
+        "dadiTip": "Rinse the dal until clear, then simmer low until it turns silky.",
+        "source": "family"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Crackle Jeera & Lahsun",
+        "startTimeSec": 1200,
+        "endTimeSec": 1800,
+        "action": "tadka",
+        "heat": "high",
+        "ingredients": [
+          { "name": "ghee", "cue": "thoda sa" },
+          { "name": "jeera", "cue": "ek chutki" },
+          { "name": "lahsun", "cue": "thoda sa" },
+          { "name": "red-chilli", "cue": "2 whole" }
+        ],
+        "kitchenware": ["kadhai", "karchi"],
+        "dadiTip": "Let the garlic turn pale gold, never dark, before you take it off the flame.",
+        "source": "vision"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Finish with Dhaniya & Serve",
+        "startTimeSec": 1800,
+        "endTimeSec": 2100,
+        "action": "serve",
+        "ingredients": [
+          { "name": "dhaniya", "cue": "ek mutthi" },
+          { "name": "nimbu", "cue": "drizzle" }
+        ],
+        "kitchenware": ["handi"],
+        "dadiTip": "Pour the sizzling tadka right at the table so nobody misses the aroma.",
+        "source": "family"
+      }
+    ]
+  },
+  {
+    "recipeId": "aloo-parantha-001",
+    "title": "Sunday Aloo Parantha",
+    "visibility": "public",
+    "totalDurationSec": 1800,
+    "dishKey": "aloo-parantha",
+    "author": "Tara Kapoor",
+    "region": "Delhi",
+    "category": "Breakfast",
+    "memory": "A warm stack wrapped in soft muslin — always the best part of Sunday mornings.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Spice the Warm Mash",
+        "startTimeSec": 0,
+        "endTimeSec": 480,
+        "action": "crush",
+        "ingredients": [
+          { "name": "jeera", "cue": "ek chutki" },
+          { "name": "dhaniya", "cue": "ek mutthi" },
+          { "name": "adrak", "cue": "thoda sa" }
+        ],
+        "kitchenware": ["hamam-dasta", "thali"],
+        "dadiTip": "Mash while the potatoes are warm so there are no lumps to tear the roti.",
+        "source": "family"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Roll Gently",
+        "startTimeSec": 480,
+        "endTimeSec": 1080,
+        "action": "roll",
+        "ingredients": [
+          { "name": "atta", "cue": "ek mutthi" }
+        ],
+        "kitchenware": ["belan-chakla"],
+        "dadiTip": "Keep the edges slightly thinner than the centre so the filling spreads evenly.",
+        "source": "vision"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Flip & Crisp with Ghee",
+        "startTimeSec": 1080,
+        "endTimeSec": 1800,
+        "action": "flip",
+        "heat": "high",
+        "ingredients": [
+          { "name": "ghee", "cue": "drizzle" }
+        ],
+        "kitchenware": ["tawa", "chimta"],
+        "dadiTip": "Press the puffy edges lightly with the karchi until golden spots appear.",
+        "source": "vision"
+      }
+    ]
+  },
+  {
+    "recipeId": "masala-chai-001",
+    "title": "Adrak Elaichi Chai",
+    "visibility": "family",
+    "totalDurationSec": 600,
+    "dishKey": "chai",
+    "author": "Dadi Savitri",
+    "region": "Rajasthan",
+    "category": "Drinks",
+    "memory": "Every rain cloud meant the kettle went straight on the stove.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Pound Adrak & Elaichi",
+        "startTimeSec": 0,
+        "endTimeSec": 120,
+        "action": "crush",
+        "ingredients": [
+          { "name": "adrak", "cue": "thoda sa" },
+          { "name": "elaichi", "cue": "ek chutki" },
+          { "name": "laung", "cue": "ek chutki" }
+        ],
+        "kitchenware": ["hamam-dasta"],
+        "dadiTip": "Always pound ginger instead of slicing it — the juice wakes up the whole cup.",
+        "source": "family"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Simmer Tea & Milk",
+        "startTimeSec": 120,
+        "endTimeSec": 480,
+        "action": "simmer",
+        "heat": "low",
+        "ingredients": [
+          { "name": "chai patti", "cue": "thoda sa" },
+          { "name": "milk", "cue": "ek katori" }
+        ],
+        "kitchenware": ["chai-kettle"],
+        "dadiTip": "Bring it to a gentle rise twice and watch the colour deepen to warm caramel.",
+        "source": "transcript"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Strain into Kulhads",
+        "startTimeSec": 480,
+        "endTimeSec": 600,
+        "action": "serve",
+        "ingredients": [],
+        "kitchenware": ["channi", "kullhad"],
+        "dadiTip": "Pour from a little height so the top gets a soft frothy crown.",
+        "source": "family"
+      }
+    ]
+  },
+  {
+    "recipeId": "dum-biryani-001",
+    "title": "Hyderabadi Dum Biryani",
+    "visibility": "public",
+    "totalDurationSec": 3900,
+    "dishKey": "biryani",
+    "author": "Iqbal Ji",
+    "region": "Telangana",
+    "category": "Feast",
+    "memory": "Dada always saved the crispest fried onions for whoever stood closest to the handi.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Layer Spices & Saffron",
+        "startTimeSec": 0,
+        "endTimeSec": 1800,
+        "action": "garnish",
+        "ingredients": [
+          { "name": "kesar", "cue": "ek chutki" },
+          { "name": "chakra-phool", "cue": "1 whole" },
+          { "name": "cinnamon", "cue": "1 stick" }
+        ],
+        "kitchenware": ["handi"],
+        "dadiTip": "Warm the saffron in a spoon of milk before drizzling over the rice.",
+        "source": "family"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Seal & Dum Cook",
+        "startTimeSec": 1800,
+        "endTimeSec": 3600,
+        "action": "simmer",
+        "heat": "low",
+        "ingredients": [
+          { "name": "ghee", "cue": "drizzle" }
+        ],
+        "kitchenware": ["degchi", "tawa"],
+        "dadiTip": "Set the sealed handi on a heavy tawa over the lowest flame so the bottom never catches.",
+        "source": "vision"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Open & Fluff Gently",
+        "startTimeSec": 3600,
+        "endTimeSec": 3900,
+        "action": "serve",
+        "ingredients": [
+          { "name": "dhaniya", "cue": "ek mutthi" }
+        ],
+        "kitchenware": ["thali", "karchi"],
+        "dadiTip": "Rest five minutes before breaking the seal so the grains stay long and fragrant.",
+        "source": "family"
+      }
+    ]
+  },
+  {
+    "recipeId": "samosa-001",
+    "title": "Crispy Evening Samosa",
+    "visibility": "public",
+    "totalDurationSec": 2400,
+    "dishKey": "samosa",
+    "author": "Sunita Ji",
+    "region": "Uttar Pradesh",
+    "category": "Snacks",
+    "memory": "No evening chai felt complete without piping hot samosas folded at the dining table.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Temper Filling Spices",
+        "startTimeSec": 0,
+        "endTimeSec": 900,
+        "action": "saute",
+        "heat": "low",
+        "ingredients": [
+          { "name": "saunf", "cue": "ek chutki" },
+          { "name": "jeera", "cue": "ek chutki" },
+          { "name": "black-pepper", "cue": "ek chutki" }
+        ],
+        "kitchenware": ["kadhai", "karchi"],
+        "dadiTip": "Crackling fennel seeds give halwai-style samosas their unmistakable aroma.",
+        "source": "vision"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Slow Fry Until Blistered-Free",
+        "startTimeSec": 900,
+        "endTimeSec": 2100,
+        "action": "simmer",
+        "heat": "low",
+        "ingredients": [
+          { "name": "red-chilli", "cue": "thoda sa" }
+        ],
+        "kitchenware": ["kadhai", "jharani"],
+        "dadiTip": "Drop the samosas into barely warm oil for crisp, golden pastry without bubbles.",
+        "source": "family"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Serve with Nimbu Chutney",
+        "startTimeSec": 2100,
+        "endTimeSec": 2400,
+        "action": "done",
+        "ingredients": [
+          { "name": "nimbu", "cue": "drizzle" }
+        ],
+        "kitchenware": ["thali"],
+        "dadiTip": "Serve hot while the edges snap cleanly.",
+        "source": "family"
+      }
+    ]
+  }
+]
