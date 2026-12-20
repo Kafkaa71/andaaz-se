@@ -15,9 +15,15 @@ export function getLocalRecipes(visibility?: RecipeVisibility): Recipe[] {
 
 export async function listRecipes(
   visibility?: RecipeVisibility,
-  token?: string
+  token?: string,
+  includeFamilyLocal = false
 ): Promise<Recipe[]> {
   const qs = visibility ? `?visibility=${encodeURIComponent(visibility)}` : "";
+  const localPool = includeFamilyLocal
+    ? getLocalRecipes(visibility)
+    : visibility === "family"
+      ? []
+      : getLocalRecipes("public");
   try {
     const res = await fetch(apiUrl(`/api/recipes${qs}`), {
       credentials: API_CREDENTIALS,
@@ -30,11 +36,11 @@ export async function listRecipes(
     const seen = new Set(remote.map((r) => r.recipeId));
     const merged = [
       ...remote,
-      ...getLocalRecipes(visibility).filter((r) => !seen.has(r.recipeId)),
+      ...localPool.filter((r) => !seen.has(r.recipeId)),
     ];
     return merged;
   } catch {
-    return getLocalRecipes(visibility);
+    return localPool;
   }
 }
 

@@ -122,7 +122,7 @@ function AppShell() {
   const navigate = useNavigate();
   const { user, signed, openAuthModal, logout } = useAuth();
 
-  const [recipes, setRecipes] = useState<Recipe[]>(() => getLocalRecipes());
+  const [recipes, setRecipes] = useState<Recipe[]>(() => getLocalRecipes("public"));
   const [recipesLoading, setRecipesLoading] = useState(true);
   const greetingUserId = user?.id || "local";
   const [savedIds, setSavedIds] = useState<string[]>(() => {
@@ -176,9 +176,9 @@ function AppShell() {
   useEffect(() => {
     let active = true;
     setRecipesLoading(true);
-    listRecipes(undefined, token)
+    listRecipes(undefined, token, signed)
       .then((items) => {
-        if (active && items.length) setRecipes(items);
+        if (active) setRecipes(items);
       })
       .finally(() => {
         if (active) setRecipesLoading(false);
@@ -186,7 +186,7 @@ function AppShell() {
     return () => {
       active = false;
     };
-  }, [token, user?.id, user?.familyId]);
+  }, [token, signed, user?.id, user?.familyId]);
 
   useEffect(() => {
     if (!signed) return;

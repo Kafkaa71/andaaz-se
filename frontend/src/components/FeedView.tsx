@@ -24,6 +24,7 @@ import {
   useHoverTilt,
   useVelocitySkew,
 } from "./MicroInteractions";
+import { useAuth } from "../context/AuthContext";
 import type { Recipe, RecipeVisibility } from "../types/recipe";
 
 interface FeedViewProps {
@@ -234,6 +235,8 @@ export default function FeedView({
   onOpenRecipe,
   onNotify,
 }: FeedViewProps) {
+  const { signed, openAuthModal } = useAuth();
+  const isSigned = signed || Boolean(currentUserId);
   const [visibility, setVisibility] = useState<RecipeVisibility>("public");
   const [savedOnly, setSavedOnly] = useState(false);
   const [activeDish, setActiveDish] = useState<string>("");
@@ -268,11 +271,15 @@ export default function FeedView({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return recipes.filter((r) => {
-      // Strict client-side Family Only defense-in-depth (matches server canViewPost).
-      if (r.visibility === "family" && r.authorId) {
-        const isOwner = Boolean(currentUserId && r.authorId === currentUserId);
-        const sameFamily = Boolean(currentFamilyId && r.familyId && r.familyId === currentFamilyId);
-        if (!isOwner && !sameFamily) return false;
+      // Never expose family-scoped recipes (including bundled seeds) when signed out.
+      if (r.visibility === "family") {
+        if (!isSigned) return false;
+        // Strict client-side Family Only defense-in-depth (matches server canViewPost).
+        if (r.authorId) {
+          const isOwner = Boolean(currentUserId && r.authorId === currentUserId);
+          const sameFamily = Boolean(currentFamilyId && r.familyId && r.familyId === currentFamilyId);
+          if (!isOwner && !sameFamily) return false;
+        }
       }
       if (savedOnly) {
         if (!savedIds.includes(r.recipeId)) return false;
@@ -292,7 +299,7 @@ export default function FeedView({
       }
       return true;
     });
-  }, [recipes, visibility, savedOnly, savedIds, activeDish, query, currentUserId, currentFamilyId]);
+  }, [recipes, visibility, savedOnly, savedIds, activeDish, query, isSigned, currentUserId, currentFamilyId]);
 
   const closeSearch = () => {
     setQuery("");
@@ -539,7 +546,34 @@ export default function FeedView({
 
       {/* Skeleton handoff -> Saturated Editorial Recipe Cards */}
       <AnimatePresence mode="wait">
-        {loading && recipes.length === 0 ? (
+        {!savedOnly && visibility === "family" && !isSigned ? (
+          <motion.div
+            key="family-auth-gate"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            className="empty-state mt-2"
+          >
+            <div style={{ display: "grid", placeItems: "center", marginBottom: 10 }}>
+              <div className="w-12 h-12 rounded-full bg-[#EFE5D4] text-[#B84E2C] inline-flex items-center justify-center">
+                <Lock size={22} />
+              </div>
+            </div>
+            <p className="m-0 mb-1.5 font-semibold text-[#2C1E14]">
+              Sign in to view Family Only recipes
+            </p>
+            <p className="m-0 mb-4 text-[13px] text-[#6E5A49]">
+              Private family dishes are hidden while signed out. Sign in to access your kitchen.
+            </p>
+            <button
+              type="button"
+              className="pill-btn primary"
+              onClick={() => openAuthModal("login")}
+            >
+              Sign in
+            </button>
+          </motion.div>
+        ) : loading && recipes.length === 0 ? (
           <motion.div
             key="skeletons"
             initial={{ opacity: 0 }}
