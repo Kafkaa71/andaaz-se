@@ -1,6 +1,11 @@
 import axios from 'axios'
+import { API_CREDENTIALS, apiUrl } from './api'
 
-const api = axios.create({ baseURL: import.meta.env.VITE_API_BASE_URL || '/api', timeout: 30000 })
+const api = axios.create({
+  baseURL: apiUrl('/api'),
+  withCredentials: API_CREDENTIALS === 'include',
+  timeout: 30000,
+})
 
 export async function requestJob(token, path = '', method = 'GET', data, signal) {
   const response = await api.request({
