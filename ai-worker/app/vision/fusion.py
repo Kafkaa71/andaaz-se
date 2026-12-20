@@ -10,6 +10,12 @@ from app.vision.actions import Findings, extract, storyboard, observed_events
 
 Span = tuple[int, int]
 
+
+def _list_to_span(value):
+    if isinstance(value, list) and len(value) == 2:
+        return tuple(value)
+    return value
+
 _MANIFEST_CANDIDATES = (
     Path(__file__).resolve().parents[3] / "frontend" / "public" / "sprites" / "manifest.json",
     Path(__file__).resolve().parents[3] / "frontend" / "src" / "data" / "spritesManifest.json",
@@ -95,20 +101,23 @@ class Ingredient(BaseModel):
 
     @field_validator("name", "amount", mode="before")
     @classmethod
-    def _list_to_span(cls, value):
-        if isinstance(value, list) and len(value) == 2:
-            return tuple(value)
-        return value
+    def _coerce_span(cls, value):
+        return _list_to_span(value)
 
 
 class Instruction(BaseModel):
-    speech: Span
+    speech: Span | None = None
     title: str | None = Field(default=None, max_length=80)
     instruction: str = Field(min_length=1, max_length=300)
     action: str | None = Field(default=None, max_length=32)
     heat: Literal["low", "medium", "high", "off"] | None = None
     kitchenware: list[str] = Field(default_factory=list, max_length=6)
     frames: list[int] = Field(default_factory=list, max_length=8)
+
+    @field_validator("speech", mode="before")
+    @classmethod
+    def _coerce_span(cls, value):
+        return _list_to_span(value)
 
     @field_validator("kitchenware", "frames", mode="before")
     @classmethod
@@ -181,24 +190,44 @@ def build(
     events = observed_events(draft, frames, transcript)
     by_frame = dict(zip(sorted(o.frame for o in draft.observations), events))
     steps = []
-    for step in sorted(draft.steps, key=lambda x: x.speech):
-        evidence = quote(step.speech)
-        start, end = words[step.speech[0]].start, words[step.speech[1]].end
-        for number in step.frames:
-            event = by_frame.get(number)
-            if not event or not start - 5 <= event["time"] <= end + 5:
+
+    def _step_sort_key(pair):
+        orig_idx, item = pair
+        if item.speech is not None:
+            return (0, item.speech[0], item.speech[1], orig_idx)
+        return (1, orig_idx, 0, 0)
+
+    prev_end = 0.0
+    for _, step in sorted(enumerate(draft.steps), key=_step_sort_key):
+        if step.speech is not None:
+            evidence = quote(step.speech)
+            start, end = words[step.speech[0]].start, words[step.speech[1]].end
+            for number in step.frames:
+                event = by_frame.get(number)
+                if not event or not start - 5 <= event["time"] <= end + 5:
+                    print(
+                        f"Skipping unverified gesture link: step={len(steps)} frame={number} "
+                        f"eventTime={event['time'] if event else None} window=[{start - 5:.2f},{end + 5:.2f}]",
+                        flush=True,
+                    )
+                    continue
+                by_frame.pop(number, None)
+                event["stepIndex"] = len(steps)
+        else:
+            evidence = ""
+            start = prev_end
+            end = prev_end
+            if step.frames:
                 print(
-                    f"Skipping unverified gesture link: step={len(steps)} frame={number} "
-                    f"eventTime={event['time'] if event else None} window=[{start - 5:.2f},{end + 5:.2f}]",
+                    f"Skipping gesture link for step without speech span: step={len(steps)} frames={step.frames}",
                     flush=True,
                 )
-                continue
-            by_frame.pop(number, None)
-            event["stepIndex"] = len(steps)
+        prev_end = max(prev_end, end)
         line = RecipeLine(text=step.instruction.strip(), time=start).model_dump() | {
             "end": end,
-            "quote": evidence,
         }
+        if evidence:
+            line["quote"] = evidence
         if step.title:
             line["title"] = step.title.strip()
         if step.action:

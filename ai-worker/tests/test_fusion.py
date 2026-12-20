@@ -1,4 +1,4 @@
-﻿from unittest.mock import Mock, patch
+from unittest.mock import Mock, patch
 import json
 import pytest
 
@@ -83,3 +83,51 @@ def test_draft_handles_null_ingredient_span_and_null_lists():
         "optional": False,
     }
     assert result["events"] == []
+
+
+def test_draft_handles_null_step_speech_and_list_coercion():
+    request = VisualRequest(
+        job=dict(id="c" * 32, family="home", language="hi-IN", bucket="test", region="ap-southeast-2"),
+        transcript=dict(text="dal cook serve", words=[
+            dict(text="dal", start=1, end=2),
+            dict(text="cook", start=3, end=6),
+            dict(text="serve", start=7, end=9),
+        ]),
+    )
+    data = dict(
+        title="One-Pot Dal",
+        ingredients=[dict(name=[0, 0], nameEn="Dal")],
+        steps=[
+            dict(speech=[1, 1], instruction="Cook the dal gently.", frames=[0]),
+            dict(speech=None, instruction="Let it rest for 2 minutes.", frames=[0]),
+            dict(speech=None, instruction="Garnish with coriander and serve.", frames=[]),
+        ],
+        observations=[dict(frame=0, action="Simmering in pot")],
+    )
+    with patch("app.vision.fusion.extract", return_value=[(4, None)]), \
+            patch("app.vision.fusion.storyboard", return_value=b"image"), \
+            patch("app.vision.fusion.converse") as model:
+        model.return_value = {"output": {"message": {"content": [{"text": json.dumps(data)}]}}}
+        result = combine(None, Mock(), request)
+
+    steps = result["recipe"]["steps"]
+    assert len(steps) == 3
+    assert steps[0]["quote"] == "cook"
+    assert steps[0]["time"] == 3.0
+    assert steps[0]["end"] == 6.0
+    assert steps[1]["text"] == "Let it rest for 2 minutes."
+    assert steps[1]["time"] == 6.0
+    assert steps[1]["end"] == 6.0
+    assert "quote" not in steps[1]
+    assert steps[2]["text"] == "Garnish with coriander and serve."
+    assert steps[2]["time"] == 6.0
+    assert result["events"][0]["stepIndex"] == 0
+
+    # Non-null out-of-bounds speech span is still rejected strictly.
+    data["steps"][0]["speech"] = [0, 99]
+    with patch("app.vision.fusion.extract", return_value=[(4, None)]), \
+            patch("app.vision.fusion.storyboard", return_value=b"image"), \
+            patch("app.vision.fusion.converse") as model:
+        model.return_value = {"output": {"message": {"content": [{"text": json.dumps(data)}]}}}
+        with pytest.raises(ValueError):
+            combine(None, Mock(), request)
