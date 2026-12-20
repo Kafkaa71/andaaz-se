@@ -10,6 +10,8 @@
 ![Alexa Skills Kit](https://img.shields.io/badge/Alexa-Skills_Kit-00CAFF?style=flat&logo=amazonalexa&logoColor=white)
 ![Gemini](https://img.shields.io/badge/Gemini-Vision_%26_JSON-8E75B2?style=flat&logo=googlegemini&logoColor=white)
 
+Live App : https://andaaz-se-ewnipp.amplify.app/
+
 > Grandmothers don't cook from PDFs—they cook from *andaaz*, stories, and gestures. Andaaz Se keeps it that way.
 
 **Andaaz Se** is an **AWS-first, voice-ready kitchen companion** that turns short family cooking clips into structured, English-only step carousels with pixel-art sprites and hands-free Amazon Echo Dot playback.
