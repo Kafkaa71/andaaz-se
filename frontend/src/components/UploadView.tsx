@@ -4,7 +4,7 @@ import { UploadCloud, Lock, Globe2 } from "lucide-react";
 import DynamicSprite from "./DynamicSprite";
 import { HoldToConfirmButton } from "./MicroInteractions";
 import { useAuth } from "../context/AuthContext";
-import { requestJob, submitVideo } from "../services/jobs";
+import { jobMessage, requestJob, submitVideo } from "../services/jobs";
 import { DuplicateRecipeError, publishRecipeFromJob } from "../services/recipes";
 import type { Recipe, RecipeVisibility } from "../types/recipe";
 
@@ -48,7 +48,7 @@ export default function UploadView({
 
   const language: "hi-IN" | "en-IN" =
     health?.language === "en-IN" ? "en-IN" : "hi-IN";
-  const authToken = health?.accounts ? "session" : token.trim();
+  const authToken = health?.accounts || signed ? "session" : token.trim();
 
   useEffect(() => {
     return () => {
@@ -117,7 +117,11 @@ export default function UploadView({
         await new Promise((r) => window.setTimeout(r, 4000));
         job = await requestJob(authToken, `/${job.id}`, "GET", undefined, controller.signal);
         if (job.status === "FAILED") {
-          throw new Error("FAILED");
+          const failed = new Error(job.errorMessage || job.error || "FAILED") as Error & {
+            code?: string;
+          };
+          failed.code = job.error;
+          throw failed;
         }
         setUploadProgress((p) => Math.min(78, p + 4));
       }
@@ -153,7 +157,43 @@ export default function UploadView({
         }
         return;
       }
-      onNotify("Couldn't upload your clip right now. Please try again shortly.");
+      const fallback = "Couldn't upload your clip right now. Please try again shortly.";
+      const e = err as {
+        message?: string;
+        code?: string;
+        response?: { data?: { error?: string; message?: string } };
+      };
+      const apiData = e?.response?.data;
+      const serverCode = apiData?.error || e?.code;
+      const serverMessage =
+        typeof apiData?.message === "string" && apiData.message.trim()
+          ? apiData.message.trim()
+          : typeof e?.message === "string" &&
+              e.message.trim() &&
+              e.message !== "FAILED" &&
+              e.message !== "TIMEOUT" &&
+              !/^Request failed with status code \d+$/.test(e.message)
+            ? e.message.trim()
+            : "";
+
+      if (serverMessage) {
+        onNotify(
+          serverCode && !serverMessage.includes(serverCode)
+            ? `${serverMessage} (${serverCode})`
+            : serverMessage
+        );
+      } else if (serverCode) {
+        const mapped = jobMessage(err);
+        onNotify(
+          mapped.startsWith("Could not complete this operation.")
+            ? `${fallback} (${serverCode})`
+            : `${mapped} (${serverCode})`
+        );
+      } else if (e?.message === "TIMEOUT") {
+        onNotify("Processing took too long. Please try again shortly. (TIMEOUT)");
+      } else {
+        onNotify(fallback);
+      }
     } finally {
       setProcessing(false);
       setUploadProgress(0);

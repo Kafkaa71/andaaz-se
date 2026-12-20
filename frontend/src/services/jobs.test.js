@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, expect, it, vi } from 'vitest'
 import axios from 'axios'
-import { jobMessage, submitVideo } from './jobs'
+import { jobMessage, requestJob, submitVideo } from './jobs'
 
 const request = vi.hoisted(() => vi.fn())
 vi.mock('axios', () => ({ default: { create: () => ({ request }), post: vi.fn() } }))
@@ -37,4 +37,14 @@ it('never posts a file after a project denial or a cache hit', async () => {
   request.mockResolvedValueOnce({ data: { job } }).mockResolvedValueOnce({ data: job })
   expect(await submitVideo('local', file, 'hi-IN', vi.fn())).toEqual(job)
   expect(axios.post).not.toHaveBeenCalled()
+})
+
+it('omits Authorization header when token is empty or session', async () => {
+  request.mockResolvedValue({ data: { ok: true } })
+  await requestJob('', '/123', 'GET')
+  expect(request.mock.calls[0][0].headers).toEqual({})
+  await requestJob('session', '/123', 'GET')
+  expect(request.mock.calls[1][0].headers).toEqual({})
+  await requestJob('real-token', '/123', 'GET')
+  expect(request.mock.calls[2][0].headers).toEqual({ Authorization: 'Bearer real-token' })
 })

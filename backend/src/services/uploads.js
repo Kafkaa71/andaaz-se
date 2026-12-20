@@ -4,9 +4,11 @@ import { createPresignedPost } from '@aws-sdk/s3-presigned-post'
 import { mediaInfoFactory } from 'mediainfo.js'
 
 export class JobError extends Error {
-  constructor(code, retryable = false) {
+  constructor(code, retryable = false, detail = undefined, upstreamStatus = undefined) {
     super(code)
     this.retryable = retryable
+    if (detail !== undefined) this.detail = detail
+    if (upstreamStatus !== undefined) this.upstreamStatus = upstreamStatus
   }
 }
 

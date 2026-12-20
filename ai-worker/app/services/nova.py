@@ -1,10 +1,64 @@
 """Direct regional Bedrock Runtime client with optional Gemini API switch (LLM_PROVIDER)."""
 from contextlib import closing
+import random
 import time
 
 from botocore.config import Config
 
 from app.config import Settings
+
+GEMINI_MAX_ATTEMPTS = 4
+GEMINI_BASE_DELAY_SEC = 1.5
+GEMINI_MAX_DELAY_SEC = 12.0
+TRANSIENT_HTTP_CODES = {429, 502, 503, 504}
+TRANSIENT_STATUS_TOKENS = (
+    "429",
+    "502",
+    "503",
+    "504",
+    "UNAVAILABLE",
+    "RESOURCE_EXHAUSTED",
+    "DEADLINE_EXCEEDED",
+    "INTERNAL",
+    "ABORTED",
+    "TIMEOUT",
+    "TIMED OUT",
+    "CONNECTION RESET",
+)
+
+
+class TransientLLMError(RuntimeError):
+    """Raised when transient upstream LLM errors persist after bounded retries."""
+
+    def __init__(self, message: str, *, code: str = "LLM_UNAVAILABLE", status=None, attempts: int = 1):
+        super().__init__(message)
+        self.code = code
+        self.status = status
+        self.attempts = attempts
+
+
+def _classify_gemini_error(error: Exception) -> tuple[bool, int | str]:
+    if isinstance(error, (TimeoutError, ConnectionError)):
+        return True, type(error).__name__
+    for attr in ("code", "status_code"):
+        val = getattr(error, attr, None)
+        if isinstance(val, int) and val in TRANSIENT_HTTP_CODES:
+            return True, val
+        if isinstance(val, str) and val.isdigit() and int(val) in TRANSIENT_HTTP_CODES:
+            return True, int(val)
+    status = getattr(error, "status", None)
+    msg = str(error)
+    combined = f"{status or ''} {msg}".upper()
+    for token in TRANSIENT_STATUS_TOKENS:
+        if token in combined:
+            label = int(token) if token.isdigit() else token
+            return True, label
+    return False, getattr(error, "code", None) or type(error).__name__
+
+
+def _backoff_delay(attempt_index: int) -> float:
+    base = min(GEMINI_MAX_DELAY_SEC, GEMINI_BASE_DELAY_SEC * (2 ** attempt_index))
+    return round(base * random.uniform(0.75, 1.25), 2)
 
 
 def _converse_gemini(settings: Settings, messages: list, max_tokens: int):
@@ -32,25 +86,53 @@ def _converse_gemini(settings: Settings, messages: list, max_tokens: int):
         response_mime_type="application/json",
         thinking_config=types.ThinkingConfig(thinking_budget=0),
     )
-    last_error = None
     response = None
-    for attempt in range(2):
+    for attempt in range(GEMINI_MAX_ATTEMPTS):
+        attempt_num = attempt + 1
         try:
             response = client.models.generate_content(
                 model=settings.gemini_model,
                 contents=contents,
                 config=config,
             )
+            if attempt > 0:
+                print(
+                    f"Gemini request succeeded on attempt {attempt_num}/{GEMINI_MAX_ATTEMPTS}",
+                    flush=True,
+                )
             break
         except Exception as error:
-            last_error = error
-            msg = str(error)
-            if attempt == 0 and ("503" in msg or "UNAVAILABLE" in msg):
-                time.sleep(2)
+            transient, label = _classify_gemini_error(error)
+            if transient and attempt_num < GEMINI_MAX_ATTEMPTS:
+                delay = _backoff_delay(attempt)
+                print(
+                    f"Gemini transient error (attempt {attempt_num}/{GEMINI_MAX_ATTEMPTS}, status={label}): retrying in {delay:.2f}s",
+                    flush=True,
+                )
+                time.sleep(delay)
                 continue
+            if transient:
+                print(
+                    f"Gemini transient error exhausted after {attempt_num}/{GEMINI_MAX_ATTEMPTS} attempts (status={label})",
+                    flush=True,
+                )
+                raise TransientLLMError(
+                    f"AI extraction service temporarily unavailable ({label}) after {attempt_num} attempts.",
+                    code="LLM_UNAVAILABLE",
+                    status=label,
+                    attempts=attempt_num,
+                ) from error
+            print(
+                f"Gemini non-transient error on attempt {attempt_num}/{GEMINI_MAX_ATTEMPTS} (status={label})",
+                flush=True,
+            )
             raise
     if response is None:
-        raise last_error or RuntimeError("Gemini request failed")
+        raise TransientLLMError(
+            "AI extraction service temporarily unavailable.",
+            code="LLM_UNAVAILABLE",
+            attempts=GEMINI_MAX_ATTEMPTS,
+        )
     text = (getattr(response, "text", None) or "").strip()
     if not text:
         raise ValueError("Gemini returned an empty response")

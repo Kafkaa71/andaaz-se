@@ -7,6 +7,7 @@ from fastapi import APIRouter, Header, HTTPException
 from app.schemas.transcription import Job, JobResult, Transcript, RecipeDraft
 from app.schemas.recipe import RecipeResponse, UploadReservation
 from app.services.cooking import CookingStore, RecipeTableNotConfiguredError
+from app.services.nova import TransientLLMError
 from app.services.recipe import draft_recipe
 from app.vision.illustrate import Chapter, illustrate
 from urllib.error import HTTPError
@@ -133,6 +134,20 @@ def job_routes(settings, service, captions: CaptionQueue | None = None, cooking:
         except (KeyError, ValueError, IndexError, TypeError, AttributeError) as error:
             print("Visual validation failure:", type(error).__name__, str(error)[:400], flush=True)
             raise HTTPException(422, "INVALID_VISUAL") from None
+        except TransientLLMError as error:
+            print(
+                f"LLM transient failure after {error.attempts} attempts: status={error.status}",
+                flush=True,
+            )
+            raise HTTPException(
+                503,
+                {
+                    "code": error.code,
+                    "message": str(error),
+                    "upstreamStatus": error.status,
+                    "attempts": error.attempts,
+                },
+            ) from None
         except RuntimeError as error:
             print("LLM config/runtime failure:", type(error).__name__, flush=True)
             raise HTTPException(503, "GEMINI_UNAVAILABLE" if settings.llm_provider == "gemini" else "BEDROCK_UNAVAILABLE") from None
@@ -206,6 +221,20 @@ def job_routes(settings, service, captions: CaptionQueue | None = None, cooking:
         except (KeyError, ValueError, IndexError, TypeError, AttributeError) as error:
             print("Visual validation failure:", type(error).__name__, str(error)[:400], flush=True)
             raise HTTPException(422, "INVALID_VISUAL") from None
+        except TransientLLMError as error:
+            print(
+                f"LLM transient failure after {error.attempts} attempts: status={error.status}",
+                flush=True,
+            )
+            raise HTTPException(
+                503,
+                {
+                    "code": error.code,
+                    "message": str(error),
+                    "upstreamStatus": error.status,
+                    "attempts": error.attempts,
+                },
+            ) from None
         except RuntimeError as error:
             print("LLM config/runtime failure:", type(error).__name__, flush=True)
             raise HTTPException(503, "GEMINI_UNAVAILABLE" if settings.llm_provider == "gemini" else "BEDROCK_UNAVAILABLE") from None

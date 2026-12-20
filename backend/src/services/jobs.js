@@ -26,6 +26,7 @@ export function publicJob(job, includeTranscript = false) {
     createdAt: job.createdAt,
     duration: job.duration,
     error: job.error,
+    ...(job.errorMessage ? { errorMessage: job.errorMessage } : {}),
     recipeId: job.recipeId,
     visibility: job.visibility || 'family',
     hasVideo: job.hasVideo !== false,
@@ -333,7 +334,14 @@ export function jobService(config, storage, worker, recipesClient = null, option
         if (locked.userTitle) mergedResult.recipe.title = locked.userTitle
         if (locked.userDescription) mergedResult.recipe.description = locked.userDescription
       }
-      const next = { ...locked, ...mergedResult, leaseUntil: undefined }
+      const next = {
+        ...locked,
+        ...mergedResult,
+        leaseUntil: undefined,
+        lastError: undefined,
+        lastErrorMessage: undefined,
+        lastErrorAt: undefined,
+      }
       const updated = await saveJobAtomic(next, locked.revision)
       if (action === 'combined' && recipesClient?.isConfigured?.()) {
         const semantic = buildSemanticRecipe(updated)
@@ -342,6 +350,18 @@ export function jobService(config, storage, worker, recipesClient = null, option
       return publicJob(updated, true)
     } catch (error) {
       if (isConditionalFailure(error)) throw new JobError('STALE_REVIEW')
+      const code = errorCode(error)
+      const detail = typeof error?.detail === 'string' && error.detail.trim() ? error.detail.trim().slice(0, 240) : undefined
+      // Keep job.status === 'COMPLETED' so the verified transcript remains reusable on retry.
+      await updateItem(ddb, tableName, {
+        Key: { pk: `job#${locked.id}` },
+        UpdateExpression: 'SET lastError = :err, lastErrorAt = :now' + (detail ? ', lastErrorMessage = :msg' : ''),
+        ExpressionAttributeValues: {
+          ':err': code,
+          ':now': new Date().toISOString(),
+          ...(detail ? { ':msg': detail } : {}),
+        },
+      }).catch(() => {})
       throw error
     } finally {
       await releaseLease(locked.id, leaseUntil)
@@ -562,6 +582,9 @@ export function jobService(config, storage, worker, recipesClient = null, option
       } else {
         job.failedStage = job.status
         job.error = code
+        if (typeof error?.detail === 'string' && error.detail.trim()) {
+          job.errorMessage = error.detail.trim().slice(0, 240)
+        }
         job.status = 'FAILED'
         job.nextRunAt = undefined
       }

@@ -38,16 +38,26 @@ export function workerClient(config) {
           ...(job.userDescription ? { preferredDescription: job.userDescription } : {}),
         } : metadata),
     })
-    const result = await response.json()
+    const result = await response.json().catch(() => ({}))
     if (!response.ok) {
-      const known = ['TRANSLATION_UNAVAILABLE', 'CLIP_DOWNLOAD', 'GEMINI_UNAVAILABLE', 'GEMINI_ERROR', 'BEDROCK_TIMEOUT', 'BEDROCK_TLS', 'BEDROCK_AUTH',
+      const known = ['TRANSLATION_UNAVAILABLE', 'CLIP_DOWNLOAD', 'LLM_UNAVAILABLE', 'GEMINI_UNAVAILABLE', 'GEMINI_ERROR', 'BEDROCK_TIMEOUT', 'BEDROCK_TLS', 'BEDROCK_AUTH',
         'BEDROCK_CONNECTION', 'BEDROCK_REQUEST', 'BEDROCK_VALIDATION_MODEL', 'BEDROCK_VALIDATION_IMAGE',
         'BEDROCK_VALIDATION_SIZE', 'BEDROCK_VALIDATION_CONTENT', 'INVALID_VISUAL', 'INVALID_RECIPE', 'BEDROCK_UNAVAILABLE', 'BEDROCK_AccessDeniedException',
         'BEDROCK_ValidationException', 'BEDROCK_ThrottlingException', 'BEDROCK_ResourceNotFoundException',
         'BEDROCK_ModelNotReadyException', 'AWS_ACCESS', 'AWS_REJECTED', 'INVALID_TRANSCRIPT', 'INVALID_MEDIA', 'MISSING_OBJECT',
         'WORKER_CONFIG', 'WORKER_AUTH', 'TRANSCRIBE_DELETE_DENIED']
-      throw new JobError(known.includes(result.detail) ? result.detail : 'WORKER_UNAVAILABLE',
-        response.status >= 500)
+      const rawDetail = result?.detail
+      const detailCode = typeof rawDetail === 'object' && rawDetail !== null ? rawDetail.code : rawDetail
+      const detailMessage =
+        typeof rawDetail === 'object' && rawDetail !== null && typeof rawDetail.message === 'string'
+          ? rawDetail.message.slice(0, 240)
+          : undefined
+      const upstreamStatus =
+        typeof rawDetail === 'object' && rawDetail !== null && rawDetail.upstreamStatus !== undefined
+          ? rawDetail.upstreamStatus
+          : response.status
+      const resolvedCode = known.includes(detailCode) ? detailCode : 'WORKER_UNAVAILABLE'
+      throw new JobError(resolvedCode, response.status >= 500, detailMessage, upstreamStatus)
     }
     if (action === 'english') {
       if (!result.segments?.length || !result.segments.every(s=>typeof s.text==='string' &&

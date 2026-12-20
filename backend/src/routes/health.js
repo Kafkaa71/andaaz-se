@@ -30,7 +30,7 @@ export function healthRoutes(config) {
         bucket: config.bucket,
         recipeTable: config.recipeTable,
         playbackStateTable: config.playbackStateTable,
-        ...(config.production && { accounts: true }),
+        ...((config.production || config.hosted) && { accounts: true }),
         language: config.language,
         maxBytes: config.maxBytes,
         maxSeconds: config.maxSeconds,

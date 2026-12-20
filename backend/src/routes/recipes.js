@@ -502,9 +502,31 @@ export function recipeRoutes(config, auth, jobs, authStore, options = {}) {
       return res.status(201).json(normalizePost(post, fresh?.duration))
     } catch (error) {
       const code = errorCode(error)
-      return res.status(code.startsWith('BEDROCK_') || code === 'AWS_ACCESS' ? 502 : 503).json({
+      const upstreamStatus = error?.upstreamStatus
+      const friendlyMessages = {
+        LLM_UNAVAILABLE: "Dadi's AI helper is temporarily busy. Your clip is saved — please try again shortly.",
+        GEMINI_UNAVAILABLE: "Dadi's AI helper is temporarily unavailable. Your clip is saved — please try again shortly.",
+        GEMINI_ERROR: 'Could not finish analyzing this clip right now. Please try again.',
+        INVALID_VISUAL: 'Could not extract valid recipe steps from this clip. Try a clearer cooking video.',
+        INVALID_RECIPE: 'Could not identify a valid recipe from this clip.',
+        CLIP_DOWNLOAD: 'Could not read the uploaded video from storage. Please try again.',
+        WORKER_UNAVAILABLE: 'The recipe extraction service is temporarily unavailable. Please try again shortly.',
+        AWS_ACCESS: 'Storage or transcription access was denied. Please check service permissions.',
+      }
+      const message =
+        friendlyMessages[code] ||
+        (typeof error?.detail === 'string' && error.detail.trim() ? error.detail.trim().slice(0, 240) : undefined) ||
+        'Could not analyze your cooking clip right now. Please try again shortly.'
+      const status =
+        code === 'INVALID_VISUAL' || code === 'INVALID_RECIPE'
+          ? 422
+          : code.startsWith('BEDROCK_') || code === 'AWS_ACCESS' || code === 'GEMINI_ERROR'
+            ? 502
+            : 503
+      return res.status(status).json({
         error: code,
-        message: 'Real video analysis failed. Check worker logs, Bedrock model access, and S3 permissions.',
+        ...(upstreamStatus !== undefined ? { upstreamStatus } : {}),
+        message,
       })
     }
   })

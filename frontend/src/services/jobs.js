@@ -11,7 +11,7 @@ export async function requestJob(token, path = '', method = 'GET', data, signal)
   const response = await api.request({
     timeout: (path.endsWith('/visual') || path.endsWith('/motion') || path.endsWith('/combined') || path.endsWith('/english')) ? 220000 : path.endsWith('/recipe') ? 80000 : 30000,
     url: '/jobs' + path, method, data, signal,
-    headers: token === 'session' ? {} : { Authorization: 'Bearer ' + token },
+    headers: token && token !== 'session' ? { Authorization: 'Bearer ' + token } : {},
   })
   return response.data
 }
@@ -55,6 +55,9 @@ const messages = {
   INVALID_REVIEW: 'Enter a title, at least one line and valid timestamps within the clip.',
   STALE_REVIEW: 'The recipe changed. Refresh before editing again.',
   INVALID_RECIPE: 'Nova Lite could not identify a valid recipe. Your transcript is still available.',
+  LLM_UNAVAILABLE: "Dadi's AI helper is temporarily busy. Your clip is saved — please try again shortly.",
+  GEMINI_UNAVAILABLE: "Dadi's AI helper is temporarily unavailable. Your clip is saved — please try again shortly.",
+  GEMINI_ERROR: 'Could not finish analyzing this clip right now. Please try again.',
   BEDROCK_VALIDATION_MODEL: 'Bedrock Converse ValidationException. AWS rejected the model or inference configuration in this region. Your transcript is saved.',
   BEDROCK_VALIDATION_IMAGE: 'Bedrock Converse ValidationException. AWS rejected the video image. Your transcript is saved.',
   BEDROCK_VALIDATION_SIZE: 'Bedrock Converse ValidationException. The request exceeded a size limit. Your transcript is saved.',
