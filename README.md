@@ -10,7 +10,6 @@ Live App : https://andaaz-se-ewnipp.amplify.app/
 ![Python 3.12 · FastAPI](https://img.shields.io/badge/Python_3.12-FastAPI-009688?style=flat&logo=fastapi&logoColor=white)
 ![AWS · Amplify, EC2, DynamoDB & S3](https://img.shields.io/badge/AWS-Amplify_%C2%B7_EC2_%C2%B7_DynamoDB_%C2%B7_S3-FF9900?style=flat&logo=amazonaws&logoColor=white)
 ![Alexa Skills Kit](https://img.shields.io/badge/Alexa-Skills_Kit-00CAFF?style=flat&logo=amazonalexa&logoColor=white)
-![Gemini](https://img.shields.io/badge/Gemini-Vision_%26_JSON-8E75B2?style=flat&logo=googlegemini&logoColor=white)
 
 <img width="1815" height="1390" alt="image" src="https://github.com/user-attachments/assets/458ce3ed-eecd-44a7-a54a-bec44dbc10e5" />
 
