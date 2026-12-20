@@ -1,3 +1,5 @@
+import { API_CREDENTIALS, apiUrl } from "./api";
+
 export interface FamilyMember {
   userId: string;
   name: string;
@@ -21,16 +23,16 @@ export interface FamilyGroup {
 }
 
 export async function getMyFamily(): Promise<FamilyGroup | null> {
-  const res = await fetch("/api/family", { credentials: "same-origin" });
+  const res = await fetch(apiUrl("/api/family"), { credentials: API_CREDENTIALS });
   if (!res.ok) return null;
   const data = await res.json().catch(() => ({}));
   return data?.family ?? null;
 }
 
 export async function createFamily(name: string, alexaHandleId?: string): Promise<FamilyGroup> {
-  const res = await fetch("/api/family", {
+  const res = await fetch(apiUrl("/api/family"), {
     method: "POST",
-    credentials: "same-origin",
+    credentials: API_CREDENTIALS,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ name, ...(alexaHandleId ? { alexaHandleId } : {}) }),
   });
@@ -40,9 +42,9 @@ export async function createFamily(name: string, alexaHandleId?: string): Promis
 }
 
 export async function joinFamily(inviteCode: string): Promise<FamilyGroup> {
-  const res = await fetch("/api/family/join", {
+  const res = await fetch(apiUrl("/api/family/join"), {
     method: "POST",
-    credentials: "same-origin",
+    credentials: API_CREDENTIALS,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ inviteCode }),
   });
@@ -52,9 +54,9 @@ export async function joinFamily(inviteCode: string): Promise<FamilyGroup> {
 }
 
 export async function regenerateInviteCode(): Promise<FamilyGroup> {
-  const res = await fetch("/api/family/invite/regenerate", {
+  const res = await fetch(apiUrl("/api/family/invite/regenerate"), {
     method: "POST",
-    credentials: "same-origin",
+    credentials: API_CREDENTIALS,
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data?.message || data?.error || "Could not regenerate invite code.");
@@ -65,9 +67,9 @@ export async function updateFamily(patch: {
   name?: string;
   alexaHandleId?: string;
 }): Promise<FamilyGroup> {
-  const res = await fetch("/api/family", {
+  const res = await fetch(apiUrl("/api/family"), {
     method: "PATCH",
-    credentials: "same-origin",
+    credentials: API_CREDENTIALS,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(patch),
   });
@@ -77,9 +79,9 @@ export async function updateFamily(patch: {
 }
 
 export async function removeFamilyMember(userId: string): Promise<{ dissolved: boolean; members?: FamilyMember[] }> {
-  const res = await fetch(`/api/family/members/${encodeURIComponent(userId)}`, {
+  const res = await fetch(apiUrl(`/api/family/members/${encodeURIComponent(userId)}`), {
     method: "DELETE",
-    credentials: "same-origin",
+    credentials: API_CREDENTIALS,
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data?.message || data?.error || "Could not remove member.");

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { INDIAN_STATES } from "../data/indianStates";
+import { apiUrl } from "../services/api";
 
 function GoogleIcon() {
   return (
@@ -173,7 +174,7 @@ export default function AuthModal({
             {/* Google OAuth 2.0 button */}
             {providers.google ? (
               <a
-                href="/api/auth/google"
+                href={apiUrl("/api/auth/google")}
                 className="w-full h-11 mb-4 inline-flex items-center justify-center gap-2.5 rounded-full bg-white border border-[#2C1E14]/14 text-[14px] font-semibold text-[#2C1E14] shadow-[0_2px_8px_rgba(44,30,20,0.06)] hover:bg-[#FAF6EE] transition-colors"
               >
                 <GoogleIcon />

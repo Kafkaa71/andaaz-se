@@ -11,6 +11,7 @@ import RecipeCarousel from "./components/RecipeCarousel";
 import AuthModal from "./components/AuthModal";
 import FamilyKitchenModal from "./components/FamilyKitchenModal";
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import { API_CREDENTIALS, apiUrl } from "./services/api";
 import {
   fetchBookmarks,
   getLocalRecipes,
@@ -160,7 +161,7 @@ function AppShell() {
   }, [location.pathname]);
 
   useEffect(() => {
-    fetch("/api/health")
+    fetch(apiUrl("/api/health"), { credentials: API_CREDENTIALS })
       .then((r) => r.json())
       .then(setHealth)
       .catch(() => setHealth({ mode: "local", aws: "disabled", status: "offline" }));

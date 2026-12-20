@@ -6,6 +6,7 @@ import {
   useEffect,
   useState,
 } from "react";
+import { API_CREDENTIALS, apiUrl } from "../services/api";
 
 export interface AuthUser {
   id: string;
@@ -61,8 +62,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refreshAuth = useCallback(async () => {
     try {
       const [meRes, provRes] = await Promise.all([
-        fetch("/api/auth/me", { credentials: "same-origin" }),
-        fetch("/api/auth/providers", { credentials: "same-origin" }),
+        fetch(apiUrl("/api/auth/me"), { credentials: API_CREDENTIALS }),
+        fetch(apiUrl("/api/auth/providers"), { credentials: API_CREDENTIALS }),
       ]);
       if (meRes.ok) {
         const meData = await meRes.json();
@@ -105,9 +106,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = useCallback(async (email: string, password: string) => {
-    const res = await fetch("/api/auth/login", {
+    const res = await fetch(apiUrl("/api/auth/login"), {
       method: "POST",
-      credentials: "same-origin",
+      credentials: API_CREDENTIALS,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password }),
     });
@@ -123,9 +124,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signup = useCallback(
     async (name: string, email: string, password: string, state?: string | null) => {
-      const res = await fetch("/api/auth/signup", {
+      const res = await fetch(apiUrl("/api/auth/signup"), {
         method: "POST",
-        credentials: "same-origin",
+        credentials: API_CREDENTIALS,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name,
@@ -147,9 +148,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const updateProfile = useCallback(async (patch: { state?: string | null; name?: string }) => {
-    const res = await fetch("/api/me", {
+    const res = await fetch(apiUrl("/api/me"), {
       method: "PATCH",
-      credentials: "same-origin",
+      credentials: API_CREDENTIALS,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(patch),
     });
@@ -162,9 +163,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
-    await fetch("/api/auth/logout", {
+    await fetch(apiUrl("/api/auth/logout"), {
       method: "POST",
-      credentials: "same-origin",
+      credentials: API_CREDENTIALS,
     }).catch(() => {});
     setUser(null);
   }, []);

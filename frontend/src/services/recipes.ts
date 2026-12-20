@@ -1,6 +1,7 @@
 import gajarHalwa from "../data/gajarHalwaResponse.json";
 import sampleList from "../data/sampleRecipes.json";
 import type { Recipe, RecipeVisibility } from "../types/recipe";
+import { API_CREDENTIALS, apiUrl } from "./api";
 
 const LOCAL_RECIPES: Recipe[] = [
   gajarHalwa as Recipe,
@@ -18,8 +19,8 @@ export async function listRecipes(
 ): Promise<Recipe[]> {
   const qs = visibility ? `?visibility=${encodeURIComponent(visibility)}` : "";
   try {
-    const res = await fetch(`/api/recipes${qs}`, {
-      credentials: "same-origin",
+    const res = await fetch(apiUrl(`/api/recipes${qs}`), {
+      credentials: API_CREDENTIALS,
       headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       signal: AbortSignal.timeout(4000),
     });
@@ -42,8 +43,8 @@ export async function getRecipeById(
   token?: string
 ): Promise<Recipe | null> {
   try {
-    const res = await fetch(`/api/recipes/${encodeURIComponent(id)}`, {
-      credentials: "same-origin",
+    const res = await fetch(apiUrl(`/api/recipes/${encodeURIComponent(id)}`), {
+      credentials: API_CREDENTIALS,
       headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       signal: AbortSignal.timeout(4000),
     });
@@ -72,9 +73,9 @@ export async function publishRecipeFromJob(
   payload: { title?: string; memory?: string; visibility: RecipeVisibility },
   token?: string
 ): Promise<Recipe> {
-  const res = await fetch(`/api/recipes/from-job/${encodeURIComponent(jobId)}`, {
+  const res = await fetch(apiUrl(`/api/recipes/from-job/${encodeURIComponent(jobId)}`), {
     method: "POST",
-    credentials: "same-origin",
+    credentials: API_CREDENTIALS,
     headers: {
       "Content-Type": "application/json",
       ...(token && token !== "session" ? { Authorization: `Bearer ${token}` } : {}),
@@ -118,8 +119,8 @@ export async function getRecipeComments(
   isLiked?: boolean;
 }> {
   try {
-    const res = await fetch(`/api/recipes/${encodeURIComponent(recipeId)}/comments`, {
-      credentials: "same-origin",
+    const res = await fetch(apiUrl(`/api/recipes/${encodeURIComponent(recipeId)}/comments`), {
+      credentials: API_CREDENTIALS,
     });
     if (res.ok) return await res.json();
   } catch {
@@ -132,9 +133,9 @@ export async function postRecipeComment(
   recipeId: string,
   text: string
 ): Promise<RecipeComment> {
-  const res = await fetch(`/api/recipes/${encodeURIComponent(recipeId)}/comments`, {
+  const res = await fetch(apiUrl(`/api/recipes/${encodeURIComponent(recipeId)}/comments`), {
     method: "POST",
-    credentials: "same-origin",
+    credentials: API_CREDENTIALS,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ text }),
   });
@@ -147,9 +148,9 @@ export async function toggleRecipeReaction(
   recipeId: string,
   on?: boolean
 ): Promise<{ liked: boolean; likedByMe?: boolean; isLiked?: boolean; likes: number }> {
-  const res = await fetch(`/api/recipes/${encodeURIComponent(recipeId)}/reactions`, {
+  const res = await fetch(apiUrl(`/api/recipes/${encodeURIComponent(recipeId)}/reactions`), {
     method: "POST",
-    credentials: "same-origin",
+    credentials: API_CREDENTIALS,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ on }),
   });
@@ -162,9 +163,9 @@ export async function updateRecipe(
   recipeId: string,
   patch: { title?: string; memory?: string; visibility?: RecipeVisibility }
 ): Promise<Recipe> {
-  const res = await fetch(`/api/recipes/${encodeURIComponent(recipeId)}`, {
+  const res = await fetch(apiUrl(`/api/recipes/${encodeURIComponent(recipeId)}`), {
     method: "PATCH",
-    credentials: "same-origin",
+    credentials: API_CREDENTIALS,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(patch),
   });
@@ -174,9 +175,9 @@ export async function updateRecipe(
 }
 
 export async function deleteRecipe(recipeId: string): Promise<void> {
-  const res = await fetch(`/api/recipes/${encodeURIComponent(recipeId)}`, {
+  const res = await fetch(apiUrl(`/api/recipes/${encodeURIComponent(recipeId)}`), {
     method: "DELETE",
-    credentials: "same-origin",
+    credentials: API_CREDENTIALS,
   });
   if (!res.ok && res.status !== 204) {
     const data = await res.json().catch(() => ({}));
@@ -186,7 +187,7 @@ export async function deleteRecipe(recipeId: string): Promise<void> {
 
 export async function fetchBookmarks(): Promise<string[]> {
   try {
-    const res = await fetch("/api/recipes/bookmarks", { credentials: "same-origin" });
+    const res = await fetch(apiUrl("/api/recipes/bookmarks"), { credentials: API_CREDENTIALS });
     if (res.ok) {
       const data = await res.json();
       return Array.isArray(data?.bookmarks) ? data.bookmarks : [];
@@ -196,9 +197,9 @@ export async function fetchBookmarks(): Promise<string[]> {
 }
 
 export async function setRecipeBookmark(recipeId: string, on: boolean): Promise<void> {
-  await fetch(`/api/recipes/${encodeURIComponent(recipeId)}/bookmark`, {
+  await fetch(apiUrl(`/api/recipes/${encodeURIComponent(recipeId)}/bookmark`), {
     method: "POST",
-    credentials: "same-origin",
+    credentials: API_CREDENTIALS,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ on }),
   }).catch(() => {});
@@ -211,9 +212,9 @@ export async function syncEchoStep(
   token?: string
 ): Promise<{ ok: boolean; currentStep: number; linked: boolean; handle_id?: string; dish_slug?: string }> {
   try {
-    const res = await fetch(`/api/recipes/${encodeURIComponent(recipeId)}/echo`, {
+    const res = await fetch(apiUrl(`/api/recipes/${encodeURIComponent(recipeId)}/echo`), {
       method: "POST",
-      credentials: "same-origin",
+      credentials: API_CREDENTIALS,
       headers: {
         "Content-Type": "application/json",
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
