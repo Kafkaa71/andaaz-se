@@ -70,6 +70,8 @@ Dish and sprite resolution uses deterministic manifests (`manifest.json` + `over
 
 ---
 
+<img width="1815" height="1390" alt="image" src="https://github.com/user-attachments/assets/7849619f-22c5-404b-88f3-1fb7981ce995" />
+
 ## Architecture (AWS-first)
 
 ```text
