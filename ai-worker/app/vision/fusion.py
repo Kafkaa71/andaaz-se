@@ -3,7 +3,7 @@ import json
 import re
 from pathlib import Path
 from typing import Literal
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from app.schemas.transcription import RecipeDraft, RecipeLine
 from app.services.nova import converse
 from app.vision.actions import Findings, extract, storyboard, observed_events
@@ -87,11 +87,18 @@ def resolve_dish_key(raw_key: str | None, title: str, transcript_text: str) -> s
 
 
 class Ingredient(BaseModel):
-    name: Span
+    name: Span | None = None
     amount: Span | None = None
     nameEn: str | None = Field(default=None, max_length=80)
     amountEn: str | None = Field(default=None, max_length=40)
     optional: bool = False
+
+    @field_validator("name", "amount", mode="before")
+    @classmethod
+    def _list_to_span(cls, value):
+        if isinstance(value, list) and len(value) == 2:
+            return tuple(value)
+        return value
 
 
 class Instruction(BaseModel):
@@ -103,13 +110,23 @@ class Instruction(BaseModel):
     kitchenware: list[str] = Field(default_factory=list, max_length=6)
     frames: list[int] = Field(default_factory=list, max_length=8)
 
+    @field_validator("kitchenware", "frames", mode="before")
+    @classmethod
+    def _none_to_empty_list(cls, value):
+        return [] if value is None else value
+
 
 class Draft(Findings):
     title: str = Field(min_length=1, max_length=100)
     description: str | None = Field(default=None, max_length=240)
     dishKey: str | None = Field(default=None, max_length=40)
-    ingredients: list[Ingredient] = Field(max_length=60)
+    ingredients: list[Ingredient] = Field(default_factory=list, max_length=60)
     steps: list[Instruction] = Field(min_length=1, max_length=60)
+
+    @field_validator("ingredients", "observations", mode="before")
+    @classmethod
+    def _none_to_empty_list(cls, value):
+        return [] if value is None else value
 
 
 def build(
@@ -130,18 +147,31 @@ def build(
 
     ingredients = []
     for item in draft.ingredients:
-        name = quote(item.name)
-        amount = quote(item.amount) if item.amount else None
-        display_name = item.nameEn.strip() if item.nameEn and item.nameEn.strip() else name
+        name = quote(item.name) if item.name is not None else None
+        amount = quote(item.amount) if item.amount is not None else None
+        display_name = (
+            item.nameEn.strip()
+            if item.nameEn and item.nameEn.strip()
+            else (name or "")
+        )
+        if not display_name:
+            # Skip empty entries that lack both a transcript span and an English name.
+            continue
         display_amount = (
             item.amountEn.strip()
             if item.amountEn and item.amountEn.strip()
             else amount
         )
         label = " ".join(filter(None, [display_amount, display_name]))
-        entry = RecipeLine(text=label, time=words[item.name[0]].start).model_dump() | {
+        if item.name is not None:
+            ing_time = words[item.name[0]].start
+        elif item.amount is not None:
+            ing_time = words[item.amount[0]].start
+        else:
+            ing_time = 0.0
+        entry = RecipeLine(text=label, time=ing_time).model_dump() | {
             "name": display_name,
-            "review": not amount,
+            "review": (not amount) or (item.name is None),
             "optional": item.optional,
         }
         if display_amount:
@@ -155,9 +185,15 @@ def build(
         evidence = quote(step.speech)
         start, end = words[step.speech[0]].start, words[step.speech[1]].end
         for number in step.frames:
-            event = by_frame.pop(number, None)
+            event = by_frame.get(number)
             if not event or not start - 5 <= event["time"] <= end + 5:
-                raise ValueError("Unverified gesture link")
+                print(
+                    f"Skipping unverified gesture link: step={len(steps)} frame={number} "
+                    f"eventTime={event['time'] if event else None} window=[{start - 5:.2f},{end + 5:.2f}]",
+                    flush=True,
+                )
+                continue
+            by_frame.pop(number, None)
             event["stepIndex"] = len(steps)
         line = RecipeLine(text=step.instruction.strip(), time=start).model_dump() | {
             "end": end,
@@ -240,10 +276,8 @@ def combine(settings, s3, request):
     ]
     response = converse(settings, [{"role": "user", "content": content}], 4096)
     raw = response["output"]["message"]["content"][0]["text"].strip()
-    draft = Draft.model_validate_json(
-        raw.removeprefix("```json").removesuffix("```").strip(),
-        strict=True,
-    )
+    cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw.strip(), flags=re.IGNORECASE)
+    draft = Draft.model_validate_json(cleaned, strict=True)
     return build(
         draft,
         frames,
