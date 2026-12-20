@@ -8,7 +8,6 @@
 ![Python 3.12 · FastAPI](https://img.shields.io/badge/Python_3.12-FastAPI-009688?style=flat&logo=fastapi&logoColor=white)
 ![AWS · DynamoDB & S3](https://img.shields.io/badge/AWS-DynamoDB_%26_S3-FF9900?style=flat&logo=amazonaws&logoColor=white)
 ![Alexa Skills Kit](https://img.shields.io/badge/Alexa-Skills_Kit-00CAFF?style=flat&logo=amazonalexa&logoColor=white)
-![Gemini](https://img.shields.io/badge/Gemini-Vision_%26_JSON-8E75B2?style=flat&logo=googlegemini&logoColor=white)
 
 <img width="908" height="695" alt="image" src="https://github.com/user-attachments/assets/e2c7a2e0-a4e2-4e91-a461-8872f1e0ab9d" />
 
