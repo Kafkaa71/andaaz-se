@@ -1,6 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildSemanticRecipe, recipesService } from '../src/services/recipes.js'
+import {
+  buildSemanticRecipe,
+  ingredientMatchesStep,
+  recipesService,
+  splitIngredientCue,
+} from '../src/services/recipes.js'
 
 test('buildSemanticRecipe preserves user title and description independently and uses generic fallback', () => {
   const job = {
@@ -70,4 +75,30 @@ test('recipesService forwards WORKER_TOKEN to FastAPI internal endpoints', async
   assert.equal(data.recipeId, 'rec-1')
   assert.equal(seen[0].url, 'http://127.0.0.1:8000/internal/recipes/rec-1')
   assert.equal(seen[0].auth, 'Bearer ' + 'w'.repeat(64))
+})
+
+test('splitIngredientCue extracts measured and andaaz cues and avoids stopword matching', () => {
+  assert.deepEqual(splitIngredientCue('1/2 tsp cumin seeds (jeera)'), {
+    name: 'cumin seeds (jeera)',
+    cue: '1/2 tsp',
+  })
+  assert.deepEqual(splitIngredientCue('a few curry leaves'), {
+    name: 'curry leaves',
+    cue: 'a few',
+  })
+  assert.deepEqual(splitIngredientCue('chopped, a spoonful garlic'), {
+    name: 'chopped garlic',
+    cue: 'a spoonful',
+  })
+  assert.deepEqual(splitIngredientCue('to taste green chillies'), {
+    name: 'green chillies',
+    cue: 'to taste',
+  })
+  assert.deepEqual(splitIngredientCue({ text: '2 katori carrot', name: 'carrot', cue: '2 katori' }), {
+    name: 'carrot',
+    cue: '2 katori',
+  })
+  assert.equal(ingredientMatchesStep('chopped green chillies', 'Add chopped tomatoes and salt'), false)
+  assert.equal(ingredientMatchesStep('1/2 tsp cumin seeds (jeera)', 'Let the jeera crackle in hot ghee'), true)
+  assert.equal(ingredientMatchesStep('a few curry leaves', 'Toss in fresh curry leaves'), true)
 })

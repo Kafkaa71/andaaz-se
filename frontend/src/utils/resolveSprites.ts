@@ -37,20 +37,116 @@ const ACTION_TO_DADI: Record<string, { pose?: string; loop?: string }> = {
 
 const GESTURE_ALIASES: Record<string, string> = {
   "thoda sa": "thoda-sa-spoon",
+  "thodi si": "thoda-sa-spoon",
   "thoda": "thoda-sa-spoon",
   "little bit": "thoda-sa-spoon",
+  "a few": "thoda-sa-spoon",
+  "some": "thoda-sa-spoon",
+  "to taste": "thoda-sa-spoon",
+  "as needed": "thoda-sa-spoon",
+  "swaad anusaar": "thoda-sa-spoon",
+  "spoonful": "thoda-sa-spoon",
+  "tablespoon": "thoda-sa-spoon",
+  "teaspoon": "thoda-sa-spoon",
+  "tbsp": "thoda-sa-spoon",
+  "tsp": "thoda-sa-spoon",
   "ek chutki": "chutki-pinch",
+  "a pinch": "chutki-pinch",
   chutki: "chutki-pinch",
   pinch: "chutki-pinch",
   drizzle: "drizzle-pour",
   pour: "drizzle-pour",
+  splash: "drizzle-pour",
+  dash: "drizzle-pour",
   "ek mutthi": "mutthi-handful",
   mutthi: "mutthi-handful",
   handful: "mutthi-handful",
   "ek katori": "katori-measure",
   katori: "katori-measure",
   bowl: "katori-measure",
+  cup: "katori-measure",
 };
+
+const PREP_PREFIX_RE = /^(chopped|grated|crushed|minced|sliced|diced|soaked|boiled|roasted)\s*,\s+(.+)$/i;
+const MEASURED_CUE_RE = /^((?:\d+\s+)?\d+(?:[./]\d+)?|[½¼¾])\s*(tsps?|teaspoons?|tbsps?|tablespoons?|cups?|katoris?|bowls?|pinch(?:es)?|handfuls?|spoonfuls?|sprigs?|cloves?|pods?|sticks?|slices?|pieces?|inch(?:es)?|grams?|g|kg|ml|l|litres?|liters?)(?:\s+of)?\s+(.+)$/i;
+const ANDAAZ_CUE_RE = /^(ek chutki|ek mutthi|ek katori|thoda sa|thodi si|thoda|swaad anusaar|to taste|as needed|a pinch(?:\s+of)?|a handful(?:\s+of)?|a spoonful(?:\s+of)?|a dollop(?:\s+of)?|a drizzle(?:\s+of)?|a splash(?:\s+of)?|a dash(?:\s+of)?|a few|some)\s+(.+)$/i;
+const TRAILING_CUE_RE = /^(.+?)[,\s]+(to taste|as needed|swaad anusaar)$/i;
+
+export function splitIngredientCue(
+  rawName: string,
+  explicitCue?: string
+): { name: string; cue?: string } {
+  let text = (rawName ?? "").trim();
+  const existingCue = explicitCue?.trim();
+  if (existingCue) {
+    return { name: text, cue: existingCue };
+  }
+  if (!text) return { name: "" };
+
+  let prep = "";
+  const prepMatch = text.match(PREP_PREFIX_RE);
+  if (prepMatch) {
+    prep = prepMatch[1];
+    text = prepMatch[2].trim();
+  }
+  const attachPrep = (name: string) => (prep ? `${prep} ${name}` : name).trim();
+
+  const measured = text.match(MEASURED_CUE_RE);
+  if (measured) {
+    return {
+      name: attachPrep(measured[3]),
+      cue: `${measured[1]} ${measured[2]}`.trim(),
+    };
+  }
+  const andaaz = text.match(ANDAAZ_CUE_RE);
+  if (andaaz) {
+    return {
+      name: attachPrep(andaaz[2]),
+      cue: andaaz[1].replace(/\s+of$/i, "").trim(),
+    };
+  }
+  const trailing = text.match(TRAILING_CUE_RE);
+  if (trailing) {
+    return {
+      name: attachPrep(trailing[1]),
+      cue: trailing[2].trim(),
+    };
+  }
+  return { name: attachPrep(text) };
+}
+
+function findSpiceSprite(raw: string): string | null {
+  const exact = findSpriteKey("spices", raw);
+  if (exact) return exact;
+
+  // Prefer parenthetical Hinglish names, e.g., "cumin seeds (jeera)".
+  const lower = raw.toLowerCase().trim();
+  for (const match of lower.matchAll(/\(([^)]+)\)/g)) {
+    const inner = findSpriteKey("spices", match[1]);
+    if (inner) return inner;
+  }
+
+  const cat = manifest.categories.spices as {
+    sprites: Record<string, { file: string; aliases?: string[] }>;
+  };
+  if (!cat?.sprites) return null;
+
+  let bestKey: string | null = null;
+  let bestLen = 0;
+  for (const [spriteKey, entry] of Object.entries(cat.sprites)) {
+    const terms = [spriteKey.replace(/-/g, " "), ...(entry.aliases ?? [])];
+    for (const term of terms) {
+      const t = term.toLowerCase().trim();
+      if (t.length < 3 || t.length <= bestLen) continue;
+      const pattern = new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
+      if (pattern.test(lower)) {
+        bestKey = spriteKey;
+        bestLen = t.length;
+      }
+    }
+  }
+  return bestKey;
+}
 
 function normalizeKey(value: string): string {
   return value.toLowerCase().trim().replace(/[\s_]+/g, "-");
@@ -151,8 +247,9 @@ export function resolveStepVisuals(step: {
         : null;
 
   const ingredients = (step.ingredients ?? []).map((ing) => {
-    const spiceSprite = findSpriteKey("spices", ing.name);
-    const cueKey = ing.cue?.toLowerCase() ?? "";
+    const parsed = splitIngredientCue(ing.name, ing.cue);
+    const spiceSprite = findSpiceSprite(parsed.name) ?? findSpiceSprite(ing.name);
+    const cueKey = parsed.cue?.toLowerCase() ?? "";
     const gesture =
       Object.entries(GESTURE_ALIASES).find(([alias]) =>
         cueKey.includes(alias)
@@ -160,8 +257,8 @@ export function resolveStepVisuals(step: {
     const gestureSprite = gesture && gesture in dadiCat.sprites ? gesture : null;
 
     return {
-      label: ing.name,
-      cue: ing.cue,
+      label: parsed.name,
+      cue: parsed.cue,
       spiceSprite,
       gestureSprite,
     };

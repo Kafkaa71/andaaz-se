@@ -4,6 +4,95 @@ import { loadSpriteCatalog, matchSpriteKey } from '../routes/recipes.js'
 const VALID_HEAT = new Set(['low', 'medium', 'high', 'off'])
 const VALID_SOURCE = new Set(['vision', 'transcript', 'manual'])
 
+const INGREDIENT_STOPWORDS = new Set([
+  'chopped', 'grated', 'crushed', 'minced', 'sliced', 'diced', 'soaked', 'boiled',
+  'fresh', 'whole', 'dried', 'roasted', 'warm', 'cold', 'powder', 'ground', 'paste',
+  'leaves', 'leaf', 'seeds', 'seed', 'pods', 'sticks', 'cloves', 'pieces', 'piece',
+  'pinch', 'spoonful', 'spoon', 'handful', 'taste', 'needed', 'some', 'few', 'cup',
+  'cups', 'tbsp', 'tsp', 'tablespoon', 'teaspoon', 'katori', 'bowl', 'with', 'from',
+  'into', 'your', 'thoda', 'chutki', 'mutthi', 'swaad', 'anusaar',
+])
+
+const PREP_PREFIX_RE = /^(chopped|grated|crushed|minced|sliced|diced|soaked|boiled|roasted)\s*,\s+(.+)$/i
+const MEASURED_CUE_RE = /^((?:\d+\s+)?\d+(?:[./]\d+)?|[½¼¾])\s*(tsps?|teaspoons?|tbsps?|tablespoons?|cups?|katoris?|bowls?|pinch(?:es)?|handfuls?|spoonfuls?|sprigs?|cloves?|pods?|sticks?|slices?|pieces?|inch(?:es)?|grams?|g|kg|ml|l|litres?|liters?)(?:\s+of)?\s+(.+)$/i
+const ANDAAZ_CUE_RE = /^(ek chutki|ek mutthi|ek katori|thoda sa|thodi si|thoda|swaad anusaar|to taste|as needed|a pinch(?:\s+of)?|a handful(?:\s+of)?|a spoonful(?:\s+of)?|a dollop(?:\s+of)?|a drizzle(?:\s+of)?|a splash(?:\s+of)?|a dash(?:\s+of)?|a few|some)\s+(.+)$/i
+const TRAILING_CUE_RE = /^(.+?)[,\s]+(to taste|as needed|swaad anusaar)$/i
+
+export function splitIngredientCue(raw, explicitCue) {
+  if (typeof raw === 'object' && raw !== null) {
+    const rawName = String(raw.name || raw.text || '').trim()
+    const rawCue = typeof (explicitCue ?? raw.cue ?? raw.amount) === 'string'
+      ? String(explicitCue ?? raw.cue ?? raw.amount).trim()
+      : ''
+    if (rawCue) {
+      return { name: rawName.slice(0, 80), cue: rawCue.slice(0, 40) }
+    }
+    return splitIngredientCue(rawName)
+  }
+
+  let text = String(raw || '').trim()
+  if (!text) return { name: '' }
+  if (typeof explicitCue === 'string' && explicitCue.trim()) {
+    return { name: text.slice(0, 80), cue: explicitCue.trim().slice(0, 40) }
+  }
+
+  // Handle "chopped, a spoonful garlic" -> prep="chopped", rest="a spoonful garlic"
+  let prep = ''
+  const prepMatch = text.match(PREP_PREFIX_RE)
+  if (prepMatch) {
+    prep = prepMatch[1]
+    text = prepMatch[2].trim()
+  }
+
+  const attachPrep = (name) => (prep ? `${prep} ${name}` : name).trim().slice(0, 80)
+
+  const measured = text.match(MEASURED_CUE_RE)
+  if (measured) {
+    return {
+      name: attachPrep(measured[3]),
+      cue: `${measured[1]} ${measured[2]}`.trim().slice(0, 40),
+    }
+  }
+
+  const andaaz = text.match(ANDAAZ_CUE_RE)
+  if (andaaz) {
+    return {
+      name: attachPrep(andaaz[2]),
+      cue: andaaz[1].replace(/\s+of$/i, '').trim().slice(0, 40),
+    }
+  }
+
+  const trailing = text.match(TRAILING_CUE_RE)
+  if (trailing) {
+    return {
+      name: attachPrep(trailing[1]),
+      cue: trailing[2].trim().slice(0, 40),
+    }
+  }
+
+  return { name: attachPrep(text) }
+}
+
+export function ingredientMatchesStep(ingredientLine, stepText) {
+  const haystack = String(stepText || '').toLowerCase()
+  if (!haystack) return false
+  const { name } = splitIngredientCue(ingredientLine)
+  if (!name) return false
+  const terms = []
+  const parenMatches = name.matchAll(/\(([^)]+)\)/g)
+  for (const m of parenMatches) {
+    const inner = m[1].trim().toLowerCase()
+    if (inner.length >= 3) terms.push(inner)
+  }
+  const cleanTokens = name
+    .replace(/[(),]/g, ' ')
+    .toLowerCase()
+    .split(/\s+/)
+    .filter((t) => t.length >= 3 && !/^\d/.test(t) && !INGREDIENT_STOPWORDS.has(t))
+  terms.push(...cleanTokens)
+  return terms.some((term) => new RegExp(`\\b${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i').test(haystack))
+}
+
 /**
  * Normalize a job's extracted recipe into the semantic RecipeResponse contract
  * (no image URLs/paths; unknown dishes always resolve to "generic", never "dal-tadka").
@@ -53,13 +142,10 @@ export function buildSemanticRecipe(job, overrides = {}) {
       : []
 
     const matchedIngredients = ingredients
-      .filter((ing) => {
-        const line = String(ing?.text || '')
-        const word = line.split(/\s+/).find((t) => t.length > 3 && !/^\d/.test(t))
-        return word ? new RegExp(word, 'i').test(text) : false
-      })
+      .filter((ing) => ingredientMatchesStep(ing, text))
       .slice(0, 4)
-      .map((ing) => ({ name: String(ing.text).trim().slice(0, 80) }))
+      .map((ing) => splitIngredientCue(ing))
+      .filter((ing) => Boolean(ing.name))
 
     return {
       stepNumber: idx + 1,

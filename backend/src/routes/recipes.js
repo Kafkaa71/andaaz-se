@@ -7,7 +7,7 @@ import { matches } from '../services/accounts.js'
 import { createCommunityStore } from '../services/communityStore.js'
 import { createPlaybackStore, deriveDishSlug, resolveHandleId } from '../services/playback.js'
 import { errorCode } from '../services/jobs.js'
-import { buildSemanticRecipe, recipesService } from '../services/recipes.js'
+import { buildSemanticRecipe, ingredientMatchesStep, recipesService, splitIngredientCue } from '../services/recipes.js'
 
 const MANIFEST_CANDIDATES = [
   fileURLToPath(new URL('../../../frontend/public/sprites/manifest.json', import.meta.url)),
@@ -248,12 +248,10 @@ function normalizePost(post, durationSec = 0) {
           ? Math.round(times[idx + 1])
           : Math.max(start + 20, Math.round(((idx + 1) * total) / Math.max(steps.length, 1)))
       const matchedIngredients = ingredients
-        .filter((line) => {
-          const word = line.split(/\s+/).find((t) => t.length > 3 && !/^\d/.test(t))
-          return word ? new RegExp(word, 'i').test(text) : false
-        })
+        .filter((line) => ingredientMatchesStep(line, text))
         .slice(0, 4)
-        .map((line) => ({ name: line.replace(/^\d+[\d./\s]*(cup|tbsp|tsp|g|kg|ml|l)?\s*/i, '').trim() || line }))
+        .map((line) => splitIngredientCue(line))
+        .filter((ing) => Boolean(ing.name))
       const heat = meta.heat || inferHeat(text)
       const ware = Array.isArray(meta.kitchenware) && meta.kitchenware.length
         ? meta.kitchenware

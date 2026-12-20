@@ -139,10 +139,14 @@ def build(
             else amount
         )
         label = " ".join(filter(None, [display_amount, display_name]))
-        ingredients.append(
-            RecipeLine(text=label, time=words[item.name[0]].start).model_dump()
-            | {"review": not amount, "optional": item.optional}
-        )
+        entry = RecipeLine(text=label, time=words[item.name[0]].start).model_dump() | {
+            "name": display_name,
+            "review": not amount,
+            "optional": item.optional,
+        }
+        if display_amount:
+            entry["cue"] = display_amount
+        ingredients.append(entry)
 
     events = observed_events(draft, frames, transcript)
     by_frame = dict(zip(sorted(o.frame for o in draft.observations), events))

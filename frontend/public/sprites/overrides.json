@@ -171,6 +171,29 @@
         "kullhad": { "aliases": ["kulhad"] }
       }
     },
+    "spices": {
+      "sprites": {
+        "adrak": { "aliases": ["ginger", "fresh ginger", "adrakh"] },
+        "black-pepper": { "aliases": ["kali mirch", "pepper", "peppercorn", "peppercorns", "black peppercorns"] },
+        "carrot": { "aliases": ["carrots", "gajar", "red carrot", "grated carrot", "grated carrots"] },
+        "chakra-phool": { "aliases": ["star anise", "badiyan"] },
+        "cinnamon": { "aliases": ["dalchini", "cinnamon stick", "cinnamon sticks"] },
+        "dhaniya": { "aliases": ["coriander", "coriander leaves", "cilantro", "dhania", "hara dhaniya", "coriander powder", "dhaniya powder"] },
+        "elaichi": { "aliases": ["cardamom", "green cardamom", "ilaichi", "choti elaichi", "cardamom pods"] },
+        "ghee": { "aliases": ["desi ghee", "clarified butter", "warm ghee"] },
+        "haldi": { "aliases": ["turmeric", "turmeric powder", "haldi powder"] },
+        "jeera": { "aliases": ["cumin", "cumin seeds", "cumin powder", "jira", "zeera", "roasted cumin"] },
+        "kari-patta": { "aliases": ["curry leaf", "curry leaves", "kadi patta", "meetha neem"] },
+        "kesar": { "aliases": ["saffron", "saffron strands", "zafran"] },
+        "lahsun": { "aliases": ["garlic", "garlic cloves", "lehsun", "minced garlic", "chopped garlic"] },
+        "laung": { "aliases": ["clove", "cloves", "lavang"] },
+        "methi": { "aliases": ["fenugreek", "fenugreek leaves", "kasuri methi", "kasoori methi", "methi seeds"] },
+        "nimbu": { "aliases": ["lemon", "lime", "lemon juice", "lime juice", "nimboo"] },
+        "rai": { "aliases": ["mustard", "mustard seeds", "black mustard seeds", "sarson"] },
+        "red-chilli": { "aliases": ["red chili", "red chilli", "red chilli powder", "lal mirch", "chilli", "chili", "chillies", "chilies", "green chilli", "green chillies", "green chili", "green chilies", "hari mirch", "kashmiri mirch"] },
+        "saunf": { "aliases": ["fennel", "fennel seeds", "sauf"] }
+      }
+    },
     "ui": {
       "sprites": {
         "start": { "aliases": ["star"] }

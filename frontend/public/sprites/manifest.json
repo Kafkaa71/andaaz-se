@@ -438,61 +438,187 @@
       },
       "sprites": {
         "adrak": {
-          "file": "adrak.png"
+          "file": "adrak.png",
+          "aliases": [
+            "ginger",
+            "fresh ginger",
+            "adrakh"
+          ]
         },
         "black-pepper": {
-          "file": "black-pepper.png"
+          "file": "black-pepper.png",
+          "aliases": [
+            "kali mirch",
+            "pepper",
+            "peppercorn",
+            "peppercorns",
+            "black peppercorns"
+          ]
         },
         "carrot": {
-          "file": "carrot.png"
+          "file": "carrot.png",
+          "aliases": [
+            "carrots",
+            "gajar",
+            "red carrot",
+            "grated carrot",
+            "grated carrots"
+          ]
         },
         "chakra-phool": {
-          "file": "chakra-phool.png"
+          "file": "chakra-phool.png",
+          "aliases": [
+            "star anise",
+            "badiyan"
+          ]
         },
         "cinnamon": {
-          "file": "cinnamon.png"
+          "file": "cinnamon.png",
+          "aliases": [
+            "dalchini",
+            "cinnamon stick",
+            "cinnamon sticks"
+          ]
         },
         "dhaniya": {
-          "file": "dhaniya.png"
+          "file": "dhaniya.png",
+          "aliases": [
+            "coriander",
+            "coriander leaves",
+            "cilantro",
+            "dhania",
+            "hara dhaniya",
+            "coriander powder",
+            "dhaniya powder"
+          ]
         },
         "elaichi": {
-          "file": "elaichi.png"
+          "file": "elaichi.png",
+          "aliases": [
+            "cardamom",
+            "green cardamom",
+            "ilaichi",
+            "choti elaichi",
+            "cardamom pods"
+          ]
         },
         "ghee": {
-          "file": "ghee.png"
+          "file": "ghee.png",
+          "aliases": [
+            "desi ghee",
+            "clarified butter",
+            "warm ghee"
+          ]
         },
         "haldi": {
-          "file": "haldi.png"
+          "file": "haldi.png",
+          "aliases": [
+            "turmeric",
+            "turmeric powder",
+            "haldi powder"
+          ]
         },
         "jeera": {
-          "file": "jeera.png"
+          "file": "jeera.png",
+          "aliases": [
+            "cumin",
+            "cumin seeds",
+            "cumin powder",
+            "jira",
+            "zeera",
+            "roasted cumin"
+          ]
         },
         "kari-patta": {
-          "file": "kari-patta.png"
+          "file": "kari-patta.png",
+          "aliases": [
+            "curry leaf",
+            "curry leaves",
+            "kadi patta",
+            "meetha neem"
+          ]
         },
         "kesar": {
-          "file": "kesar.png"
+          "file": "kesar.png",
+          "aliases": [
+            "saffron",
+            "saffron strands",
+            "zafran"
+          ]
         },
         "lahsun": {
-          "file": "lahsun.png"
+          "file": "lahsun.png",
+          "aliases": [
+            "garlic",
+            "garlic cloves",
+            "lehsun",
+            "minced garlic",
+            "chopped garlic"
+          ]
         },
         "laung": {
-          "file": "laung.png"
+          "file": "laung.png",
+          "aliases": [
+            "clove",
+            "cloves",
+            "lavang"
+          ]
         },
         "methi": {
-          "file": "methi.png"
+          "file": "methi.png",
+          "aliases": [
+            "fenugreek",
+            "fenugreek leaves",
+            "kasuri methi",
+            "kasoori methi",
+            "methi seeds"
+          ]
         },
         "nimbu": {
-          "file": "nimbu.png"
+          "file": "nimbu.png",
+          "aliases": [
+            "lemon",
+            "lime",
+            "lemon juice",
+            "lime juice",
+            "nimboo"
+          ]
         },
         "rai": {
-          "file": "rai.png"
+          "file": "rai.png",
+          "aliases": [
+            "mustard",
+            "mustard seeds",
+            "black mustard seeds",
+            "sarson"
+          ]
         },
         "red-chilli": {
-          "file": "red-chilli.png"
+          "file": "red-chilli.png",
+          "aliases": [
+            "red chili",
+            "red chilli",
+            "red chilli powder",
+            "lal mirch",
+            "chilli",
+            "chili",
+            "chillies",
+            "chilies",
+            "green chilli",
+            "green chillies",
+            "green chili",
+            "green chilies",
+            "hari mirch",
+            "kashmiri mirch"
+          ]
         },
         "saunf": {
-          "file": "saunf.png"
+          "file": "saunf.png",
+          "aliases": [
+            "fennel",
+            "fennel seeds",
+            "sauf"
+          ]
         },
         "sprite-0014": {
           "file": "sprite_0014.png"
